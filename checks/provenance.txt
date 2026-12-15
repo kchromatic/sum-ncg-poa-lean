@@ -1,0 +1,37 @@
+Pinned source checks
+
+The release test used a fresh source directory. No local proof objects were copied.
+The Lake package override pointed to local source archives for the exact revisions below.
+Each GitHub source archive revision was read from its pax comment and matched against lake-manifest.json.
+
+mathlib 905b95818eb32af7874a58b427f50c1711a5e96c
+plausible e12c1910fe855cbfc38803cd4e55543906d5fa62
+LeanSearchClient c5d5b8fe6e5158def25cd28eb94e4141ad97c843
+importGraph 7e9612bf0b9ee66db3cb5b9988a35afc706f5a12
+proofwidgets 6e311e2a844da9b2cc3971187df2fe0066947b93
+aesop a7dbf0c63b694e47f425f3dcddbc0e178bb432d3
+Qq 38d591e778f100aec9762bb582f9c7f55f50e9dc
+batteries 023ce7d62a0531e22a5331e20b587817a80d49ff
+Cli 88679d088c9720c27ebdf2ba4dafe17341747f94
+
+DegreeDiameter sources and license
+  https://github.com/woutercvb/wewantmoore/tree/d59bd80ea93fabb9faf769e790ab47692645e022
+
+Identical   DegreeDiameter/CommonBasis.lean
+Identical   DegreeDiameter/CompletionCount.lean
+Identical   DegreeDiameter/ExactOrder.lean
+Identical   DegreeDiameter/FiniteFieldModels.lean
+Identical   DegreeDiameter/FlagEnumeration.lean
+Identical   DegreeDiameter/FlagSpace.lean
+Identical   DegreeDiameter/HalvedFlags.lean
+Identical   DegreeDiameter/Lemma21.lean
+Identical   DegreeDiameter/OddEvenRoute.lean
+Identical   DegreeDiameter/Symmetry.lean
+Identical   DegreeDiameter/LICENSE
+
+Version 2 was built in two stages using the dependencies described above.
+First, a clean rebuild of the version 1 sources. Second, one new module, a new
+import in NCG.lean, and four new diagnostic commands in Audit.lean.
+The original modules under NCG/ and DegreeDiameter/ are byte-for-byte unchanged.
+The kernel replay of both module trees covered 54 modules.
+The optional --fresh replay of all dependencies was performed on the earlier release.

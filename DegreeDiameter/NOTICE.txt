@@ -1,0 +1,6 @@
+These unmodified Lean source files form a subset of the Apache-2.0 licensed project
+Asymptotically attaining the Moore bound by W. Cames van Batenburg and S. Korsky
+https://github.com/woutercvb/wewantmoore
+https://arxiv.org/abs/2608.03965
+See LICENSE in this directory.
+Upstream revision d59bd80ea93fabb9faf769e790ab47692645e022

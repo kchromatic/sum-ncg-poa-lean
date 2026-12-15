@@ -1,0 +1,6 @@
+Original positive-budget theorem compiled.
+Rejected modified statement -- penalty floor -- <stdin>:201:4: error: Type mismatch
+Rejected modified statement -- budget rounding -- <stdin>:188:40: error: Application type mismatch: The argument
+Rejected modified statement -- optimal diameter -- <stdin>:120:25: error: Application type mismatch: The argument
+Rejected modified statement -- extremal ratio -- <stdin>:124:61: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+All four budget tests passed.

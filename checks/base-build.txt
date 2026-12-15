@@ -1,0 +1,190 @@
+✔ [2231/2260] Built DegreeDiameter.FlagSpace (5.7s)
+✔ [2244/2297] Built NCG.Defs (3.7s)
+✔ [2399/2430] Built DegreeDiameter.CommonBasis (6.9s)
+✔ [2400/2430] Built NCG.Geometry (1.6s)
+✔ [2401/2430] Built NCG.OverlapCount (1.5s)
+✔ [2402/2430] Built DegreeDiameter.OddEvenRoute (8.5s)
+✔ [2403/2430] Built NCG.OverlapSpace (2.8s)
+✔ [2406/2430] Built NCG.Counts (1.8s)
+✔ [2407/2430] Built NCG.TransferCount (1.3s)
+✔ [2408/2430] Built NCG.Results (1.4s)
+✔ [2410/2430] Built NCG.TransferNumerics (2.6s)
+✔ [2411/2432] Built DegreeDiameter.Lemma21 (1.7s)
+✔ [2413/2432] Built DegreeDiameter.FlagEnumeration (3.2s)
+✔ [2418/2432] Built NCG.TransferWalk (1.7s)
+✔ [2419/2466] Built NCG.Savings (2.5s)
+✔ [2545/2566] Built DegreeDiameter.HalvedFlags (2.4s)
+✔ [2547/2566] Built DegreeDiameter.FiniteFieldModels (1.0s)
+✔ [2548/2570] Built NCG.Transfer (2.4s)
+✔ [2554/2616] Built NCG.OverlapWalk (1.5s)
+✔ [2575/2616] Built NCG.Star (2.3s)
+✔ [2576/2616] Built NCG.BudgetGame (2.2s)
+✔ [2584/2618] Built NCG.TransferSharp (2.5s)
+✔ [2586/2618] Built NCG.Payers (3.8s)
+✔ [2587/2618] Built NCG.BudgetDefs (1.6s)
+⚠ [2588/2618] Built DegreeDiameter.CompletionCount (7.2s)
+warning: DegreeDiameter/CompletionCount.lean:178:2: try 'simp' instead of 'simpa'
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+warning: DegreeDiameter/CompletionCount.lean:256:0: automatically included section variable(s) unused in theorem `DegreeDiameter.ofComplete_space_eq_of_mod`:
+  [FiniteDimensional K V]
+  [Finite K]
+  [Finite V]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [FiniteDimensional K V] [Finite K] [Finite V] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: DegreeDiameter/CompletionCount.lean:265:0: automatically included section variable(s) unused in theorem `DegreeDiameter.partialFlag_space_eq_bot_of_mod_ne`:
+  [FiniteDimensional K V]
+  [Finite K]
+  [Finite V]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [FiniteDimensional K V] [Finite K] [Finite V] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: DegreeDiameter/CompletionCount.lean:285:0: automatically included section variable(s) unused in theorem `DegreeDiameter.finrank_eq_of_partialFlag`:
+  [FiniteDimensional K V]
+  [Finite K]
+  [Finite V]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [FiniteDimensional K V] [Finite K] [Finite V] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: DegreeDiameter/CompletionCount.lean:313:0: automatically included section variable(s) unused in theorem `DegreeDiameter.completeFlagOfRankedSpaces_apply`:
+  [FiniteDimensional K V]
+  [Finite K]
+  [Finite V]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [FiniteDimensional K V] [Finite K] [Finite V] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: DegreeDiameter/CompletionCount.lean:337:0: automatically included section variable(s) unused in theorem `DegreeDiameter.completeOfEvenCompatibility_even`:
+  [FiniteDimensional K V]
+  [Finite K]
+  [Finite V]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [FiniteDimensional K V] [Finite K] [Finite V] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: DegreeDiameter/CompletionCount.lean:343:0: automatically included section variable(s) unused in theorem `DegreeDiameter.completeOfEvenCompatibility_odd`:
+  [FiniteDimensional K V]
+  [Finite K]
+  [Finite V]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [FiniteDimensional K V] [Finite K] [Finite V] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: DegreeDiameter/CompletionCount.lean:443:0: automatically included section variable(s) unused in theorem `DegreeDiameter.evenCompletedSpace_of_even`:
+  [FiniteDimensional K V]
+  [Finite K]
+  [Finite V]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [FiniteDimensional K V] [Finite K] [Finite V] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: DegreeDiameter/CompletionCount.lean:450:0: automatically included section variable(s) unused in theorem `DegreeDiameter.evenCompletedSpace_oddMiddle`:
+  [FiniteDimensional K V]
+  [Finite K]
+  [Finite V]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [FiniteDimensional K V] [Finite K] [Finite V] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: DegreeDiameter/CompletionCount.lean:469:0: automatically included section variable(s) unused in theorem `DegreeDiameter.evenCompletedSpace_last`:
+  [FiniteDimensional K V]
+  [Finite K]
+  [Finite V]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [FiniteDimensional K V] [Finite K] [Finite V] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: DegreeDiameter/CompletionCount.lean:507:38: This simp argument is unused:
+  hiNext
+
+Hint: Omit it from the simp argument list.
+  simp [evenCompletedSpace, hi, hi̵N̵e̵x̵t̵,̵ ̵h̵last]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: DegreeDiameter/CompletionCount.lean:581:2: try 'simp' instead of 'simpa'
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+warning: DegreeDiameter/CompletionCount.lean:635:0: automatically included section variable(s) unused in theorem `DegreeDiameter.completeOfOddCompatibility_even`:
+  [FiniteDimensional K V]
+  [Finite K]
+  [Finite V]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [FiniteDimensional K V] [Finite K] [Finite V] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: DegreeDiameter/CompletionCount.lean:641:0: automatically included section variable(s) unused in theorem `DegreeDiameter.completeOfOddCompatibility_odd`:
+  [FiniteDimensional K V]
+  [Finite K]
+  [Finite V]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [FiniteDimensional K V] [Finite K] [Finite V] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: DegreeDiameter/CompletionCount.lean:740:0: automatically included section variable(s) unused in theorem `DegreeDiameter.oddCompletedSpace_of_odd`:
+  [FiniteDimensional K V]
+  [Finite K]
+  [Finite V]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [FiniteDimensional K V] [Finite K] [Finite V] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: DegreeDiameter/CompletionCount.lean:747:0: automatically included section variable(s) unused in theorem `DegreeDiameter.oddCompletedSpace_evenMiddle`:
+  [FiniteDimensional K V]
+  [Finite K]
+  [Finite V]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [FiniteDimensional K V] [Finite K] [Finite V] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: DegreeDiameter/CompletionCount.lean:765:0: automatically included section variable(s) unused in theorem `DegreeDiameter.oddCompletedSpace_zero`:
+  [FiniteDimensional K V]
+  [Finite K]
+  [Finite V]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [FiniteDimensional K V] [Finite K] [Finite V] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: DegreeDiameter/CompletionCount.lean:878:2: try 'simp' instead of 'simpa'
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+warning: DegreeDiameter/CompletionCount.lean:938:0: automatically included section variable(s) unused in theorem `DegreeDiameter.encodeNeighbor_injective`:
+  [FiniteDimensional K V]
+  [Finite K]
+  [Finite V]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [FiniteDimensional K V] [Finite K] [Finite V] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+✔ [2589/2618] Built NCG.Deviations (3.6s)
+✔ [2590/2618] Built NCG.Asymptotics (5.2s)
+✔ [2591/2618] Built NCG.BudgetProbabilityCore (4.2s)
+✔ [2592/2618] Built NCG.BudgetChains (2.3s)
+✔ [2593/2618] Built NCG.OverlapLocal (2.2s)
+✔ [2594/2618] Built DegreeDiameter.ExactOrder (2.1s)
+✔ [2595/2618] Built DegreeDiameter.Symmetry (2.3s)
+✔ [2596/2618] Built NCG.PoA (2.1s)
+✔ [2597/2618] Built NCG.Welfare (4.1s)
+✔ [2598/2618] Built NCG.Overlap (2.8s)
+✔ [2599/2618] Built NCG.BudgetCycles (4.5s)
+✔ [2600/2618] Built DegreeDiameter (1.4s)
+✔ [2602/2618] Built NCG.Steering (8.7s)
+✔ [2603/2618] Built NCG.Relabel (1.7s)
+✔ [2604/2618] Built NCG.Copying (2.3s)
+✔ [2605/2618] Built NCG.DeviationsBridge (2.6s)
+✔ [2606/2618] Built NCG.FoldCore (4.1s)
+✔ [2607/2618] Built NCG.DeviationsSuff (2.3s)
+✔ [2608/2618] Built NCG.BudgetProbability (1.9s)
+✔ [2609/2618] Built NCG.FoldWalk (2.0s)
+✔ [2610/2618] Built NCG.Fold (1.5s)
+✔ [2611/2618] Built NCG.Lifting (1.6s)
+✔ [2612/2618] Built NCG.Paper (1.8s)
+✔ [2613/2618] Built NCG.FoldDegree (2.3s)
+✔ [2614/2618] Built NCG.Statement (2.1s)
+✔ [2615/2618] Built NCG.Construction (1.8s)
+✔ [2616/2618] Built NCG.Extensions (1.0s)
+✔ [2617/2618] Built NCG (1.4s)
+Build completed successfully (2618 jobs).

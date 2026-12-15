@@ -1,0 +1,13 @@
+Original expanded statement compiled.
+Original statement also compiled with local transparency settings for the limsup tests.
+Rejected changed statement with type mismatch -- price interval
+Rejected changed statement with type mismatch -- ratio constant
+Rejected changed statement with type mismatch -- diameter
+Rejected changed statement with type mismatch -- unilateral replacements
+Rejected changed statement with type mismatch -- Nash strictness
+Rejected changed statement with type mismatch -- either endpoint pays
+Rejected changed statement with type mismatch -- vertex count
+Rejected changed statement with type mismatch -- swap strictness
+Rejected changed statement with type mismatch -- fixed exponent
+Rejected changed statement with type mismatch -- ceiling correction
+All interface regression tests passed.
