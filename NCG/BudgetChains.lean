@@ -103,7 +103,7 @@ theorem piece_exists [Fintype V] (hi : ∀ u, ¬ G u u) (hs : ∀ u v, G u v →
   · exact ⟨j, z, hz, Or.inl hj⟩
 
 /-- Optional closing edge from n back to 0. -/
-private def arc (n : ℕ) (x : ℕ → V) (c : Prop) (u v : V) : Prop :=
+def arc (n : ℕ) (x : ℕ → V) (c : Prop) (u v : V) : Prop :=
   ∃ i j, i ≤ n ∧ j ≤ n ∧ x i = u ∧ x j = v ∧ (j = i+1 ∨ (c ∧ i = n ∧ j = 0))
 
 /-- A directed piece of a simple graph. Any vertex on the piece that has
@@ -116,7 +116,7 @@ structure Piece (G A : V → V → Prop) : Prop where
   incoming : ∀ u v w, A v u → A w u → v = w
   balance : ∀ u v, G u v → ¬ A u v → ¬ A v u → ((∃ w, A u w) ↔ ∃ w, A w u)
 
-private theorem chain_piece (hs : ∀ u v, G u v → G v u) (hx : Chain G n x)
+theorem chain_piece (hs : ∀ u v, G u v → G v u) (hx : Chain G n x)
     (c : Prop) (hclose : c → 2 ≤ n ∧ G (x n) (x 0))
     (hopen : ¬ c → Leaf G (x 0) ∧ Leaf G (x n)) : Piece G (arc n x c) := by
   have hn := hx.pos

@@ -6,3 +6,5 @@ import NCG.Lifting
 import NCG.Steering
 import NCG.Construction
 import NCG.PositiveBudgets
+import NCG.FirstStepProduct
+import NCG.Joint

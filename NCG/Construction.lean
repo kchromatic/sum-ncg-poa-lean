@@ -28,16 +28,7 @@ theorem flags [Fintype (E K k)] (hk : 2 ≤ k) (hq : 2^15*k^5 ≤ Nat.card K) :
     ∃ S : E K k → Finset (E K k),
       (∀ u v, (MathlibGame.network S).Adj u v ↔ u ≠ v ∧ Compatible u (pol K k v)) ∧
       (MathlibGame.network S).degree (coord K k) = d ∧ ProfileResult S k d := by
-  intro q d
-  have hg := geometry_of_overlap (K := K) hk (fun Y Z h => overlap hk Y Z h)
-  have he := transfer hk hq hg
-  have hk0 : 0 < k := by omega
-  have hp : 0 < q := lt_of_lt_of_le (by positivity) hq
-  obtain ⟨S, h, hS⟩ := obtainProfile hk hp hg he
-  have hv := (hS.2.2.2 _ le_rfl (margins hk he.large).2).1.1
-  refine ⟨hg.size, he.upper, S, ?_, ?_, hS⟩
-  · intro u v
-    rw [MathlibGame.network_adj hv, h]
-    exact and_comm
-  · rw [MathlibGame.degree_eq hv, h, exact_degree K k hk]
+  obtain ⟨hl,hu,S,hadj,hdegree,_,hS,_⟩ := flagsWithMargin K k hk hq
+  exact ⟨hl,hu,S,hadj,hdegree,hS⟩
+
 end NCG.Paper

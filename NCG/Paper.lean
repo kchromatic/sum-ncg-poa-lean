@@ -1,4 +1,4 @@
-import NCG.Fold
+import NCG.Revision
 import NCG.Transfer
 import NCG.Welfare
 import NCG.DeviationsBridge
@@ -10,10 +10,11 @@ theorems use Mathlib's simple graphs, extended distances and extended costs.
 The same graph and profile work at all prices in the asserted closed interval. -/
 
 namespace NCG
-open Filter Asymptotics SumAsymptotics
+open Filter Asymptotics SumAsymptotics DegreeDiameter
 open scoped Topology ENNReal
 
-theorem finiteConstruction : AsymptoticInput Witness := by
+/-- The earlier averaging proof, kept for comparison. -/
+theorem finiteConstructionByAveraging : AsymptoticInput Witness := by
   intro k q hk hprime hq d P
   obtain ⟨V, iV, R, hg⟩ := geometry_exists k q hk hprime
   have h := transfer hk hq hg
@@ -21,6 +22,20 @@ theorem finiteConstruction : AsymptoticInput Witness := by
   have hpos : 0 < q := lt_of_lt_of_le (by positivity) hq
   obtain ⟨S, _, hS⟩ := obtainProfile hk hpos hg h
   refine ⟨Fintype.card V, hg.size, h.upper, V, iV, S, rfl, ?_⟩
+  simpa only [P, d, Nat.cast_pow, ProfileResult] using hS
+
+/-- Specialize the revised construction to a field of the given prime power.
+This is the input used by all the asymptotic results below. -/
+theorem finiteConstruction : AsymptoticInput Witness := by
+  classical
+  intro k q hk hprime hq d P
+  let K := PrimePowerField ⟨q,hprime⟩
+  letI : Fintype (Fold.E K k) := Fintype.ofFinite _
+  have hK : Nat.card K = q := natCard_primePowerField ⟨q,hprime⟩
+  have h := Paper.flagsWithMargin K k hk (hK.symm ▸ hq)
+  rw [hK] at h
+  obtain ⟨hl,hu,S,_,_,_,hS,_⟩ := h
+  refine ⟨Fintype.card (Fold.E K k),hl,hu,Fold.E K k,inferInstance,S,rfl,?_⟩
   simpa only [P, d, Nat.cast_pow, ProfileResult] using hS
 
 /-- All sizes, both strictness statements, and the welfare bound. -/

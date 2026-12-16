@@ -1,0 +1,247 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[textwidth=161mm,textheight=243mm,centering,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,mathtools,amssymb,xcolor,booktabs,tabularx,fancyhdr}
+\usepackage[pdfauthor={},pdftitle={The Price of Anarchy of the Sum Network Creation Game Is Not Constant: Lean proof guide}]{hyperref}
+\definecolor{blue}{HTML}{153D61}
+\definecolor{green}{HTML}{006458}
+\definecolor{grey}{HTML}{496077}
+\definecolor{paper}{HTML}{EDF5F6}
+\hypersetup{colorlinks=true,urlcolor=green,linkcolor=green}
+\pagestyle{fancy}\fancyhf{}
+\lhead{\small\sffamily\color{grey}The sum network creation game}
+\rhead{\small\sffamily\color{grey}Lean proof guide\enspace / \enspace v3}
+\renewcommand{\headrulewidth}{0.3pt}
+\cfoot{\small\sffamily\color{grey}\thepage\quad/\quad4}
+\setlength{\parskip}{5pt}\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{1em}
+\newcommand{\titleline}[1]{{\LARGE\sffamily\bfseries\color{blue}#1\par}\vspace{3pt}}
+\newcommand{\sub}[1]{\par\vspace{3pt}{\large\sffamily\bfseries\color{green}#1\par}\nopagebreak}
+\newcommand{\key}[1]{\textbf{\color{blue}#1}}
+\newcommand{\lean}[1]{{\small\ttfamily\detokenize{#1}}}
+\newcommand{\boxnote}[1]{\par\begingroup\setlength{\fboxsep}{9pt}\colorbox{paper}{%
+\parbox{\dimexpr\linewidth-2\fboxsep\relax}{#1}}\par\endgroup}
+\newcommand{\cost}{\operatorname{cost}}
+\newcommand{\SC}{\operatorname{SC}}
+\newcommand{\OPT}{\operatorname{OPT}}
+\newcommand{\PoA}{\operatorname{PoA}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\F}{\mathbb F}
+\linespread{1.085}
+\begin{document}
+\titleline{What, exactly, is verified?}
+\emph{The Price of Anarchy of the Sum Network Creation Game Is Not Constant}\\
+\smallskip
+\textsf{Lean 4.32.2 \quad\textbar\quad Manuscript of 16 December 2026 \quad\textbar\quad Budgets enabled}
+
+\boxnote{\key{Start with \lean{NCG/Joint.lean}.} The theorem \lean{NCG.Statement.joint}
+puts the main conclusions under \emph{one} existential quantifier for the purchase profile
+$S$. Read the statement first. Its proof fits below it in the same file.
+The names in this guide omit the initial \lean{NCG.} unless indicated.}
+
+\sub{Check the game before checking the proof}
+In \lean{Statement.lean}, a strategy $S_u$ is a finite set of players excluding $u$.
+An edge $uv$ exists if either endpoint pays. A unilateral change replaces the entire set
+$S_u$ by any legal $A$. It may include edges already purchased by the other endpoint.
+Mathlib's \lean{SimpleGraph.edist} assigns distance $\infty$ between components.
+The cost is $\alpha |S_u|+\sum_x\dist(u,x)$ and the social cost is its sum over players.
+
+\key{Check the order of the quantifiers.} Let $k\ge2$ and let $q\ge2^{15}k^5$ be a
+prime power. Set $d=(q+1)^k$, $L=2k$, $T=L-1$ and $P=d^T$. There are $n$ players,
+$q^{2k^2}\le n\le d^L$, and a profile $S$ of diameter $L$ and maximum degree $d$.
+The same $S$ works for every $\alpha\in[8P/d,5P/6]$, every player $u$ and every legal $A$.
+The formal inequality for (9) is
+\[
+  \cost_u(S)+\tfrac{\alpha}{20}|A\triangle S_u|
+       \ \le\ \cost_u(S_{-u},A).
+\]
+Writing it this way includes disconnected outcomes. The optimum $T_\alpha$ may depend
+on the price. It minimizes over \emph{all} legal profiles, has positive finite cost, and
+$\SC(S)/\SC(T_\alpha)\ge k(1-3/d)$. The graph also passes the deletion and swap
+tests at \emph{both} ends of every edge, independently of who bought it.
+
+\sub{Where to read the consequences}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{@{}p{57mm}X@{}}
+\toprule
+\key{Lean declaration} & \key{Conclusion}\\
+\midrule
+\lean{Statement.finite} & Theorems 1.1 and 1.4 in the priced and swap games.\\
+\lean{Paper.sequence} & Corollary 1.2, including both uniform price limits.\\
+\lean{Statement.unbounded} & For each constant, the price of anarchy exceeds it for arbitrarily large $n$.\\
+\lean{Statement.fixedPrice} & Corollary 1.3, the literal limsup at $n^{1-\varepsilon}$.\\
+\lean{Paper.fixedPriceStrict} & Strict witnesses, including reciprocal exponents.\\
+\lean{Paper.growth} & Simultaneous growth of welfare ratio and diameter.\\
+\lean{Paper.positiveBudgets} & Corollary 5.2 for every real penalty $M\ge n^2$.\\
+\bottomrule
+\end{tabularx}
+
+\smallskip
+For $0<\varepsilon<1/2$, the fixed-price claim is
+\[
+  \limsup_{n\to\infty}\PoA(n,n^{1-\varepsilon})\ge\lceil1/\varepsilon\rceil-1.
+\]
+The ceiling matters when $1/\varepsilon$ is an integer. In \lean{Statement.maximum},
+the supremum over all labellings is attained on the standard $n$ labels for
+$n\ge2$ and $\alpha\ge2$. The prices used here meet that threshold.
+\newpage
+
+\titleline{From flags to private targets}
+The graph has two useful descriptions. A walk in the bipartite graph alternates
+between even and odd partial flags. In the folded relation \lean{Fold.R}, an even
+flag $u$ can step to $v$ when $u$ is compatible with the odd flag $\pi(v)$.
+The polarity reverses ranks and takes orthogonal complements. It can allow a
+stationary step. The game graph is \lean{eraseLoops R}.
+
+\sub{1 \quad Which first steps work?}
+Write $h=2k+1$. For an odd flag $Y$ and an even destination $X$, the test is
+\[
+ Y\xrightarrow{\ T\ }X
+ \quad\Longleftrightarrow\quad
+ X_{h-r}\cap Y_r\ne0 \quad\text{for each odd }r<h.
+\]
+\lean{Incidence.reach_iff} proves both directions. In the folded version,
+\lean{Incidence.steps_iff}, the notation \lean{r.rev} means $h-r$. The arrow means
+\emph{exactly} $T$ steps. The necessity proof follows a common line.
+For sufficiency, a failed target traced backwards would force a complementary
+initial space, contradicting the test. The two rows of Lemma 4.2 are
+\lean{Incidence.trace_back_toward} and \lean{Incidence.trace_back_away}.
+They feed \lean{Incidence.covering} and \lean{Incidence.overlap}, respectively.
+The local choices are in \lean{Steering.lean}.
+
+\sub{2 \quad When is a specified step the only one?}
+Fix a complete flag $F$ specifying $u$ and $\pi(v)$. At rank $r$ the only successful
+intermediate space is $F_r$ precisely when $X_{h-r}\cap F_{r+1}$ is a line inside
+$F_r$ but outside $F_{r-1}$. In \lean{ForcedStep.lean}, \lean{Fold.unique_middle_iff}
+is the linear algebra. \lean{Fold.exclusive_iff_forcedRanks} shows why changing one
+rank preserves all the other tests. This is the link between (13) and actual walks.
+
+\boxnote{\key{The quantity being counted is a set of destinations.}
+A destination can have many continuations after the same first step. In
+\lean{Transfer.exclusive}, uniqueness concerns only the first step, with stationary
+alternatives included. The graph adjacency assumption \lean{R u v} appears explicitly
+in \lean{Fold.card_exclusive}.}
+
+\sub{3 \quad Count those destinations}
+At $b=h-r$, start with $X_{b-2}\cap F_{r+1}=0$. There are $q^{r-1}$ choices of the
+line and $q^r$ choices of the next extension. \lean{Fold.card_extensions} counts
+both factors. \lean{CountPrefix.lean} and \lean{CountBridge.lean} identify the prefixes
+with actual flags. \lean{Fold.card_forcedRanks} multiplies the factors, giving
+$q^{kT}$ per first step. Separately, \lean{FirstStepProduct.lean} gives $(q+1)^a$
+possible first steps when $a$ ranks are unrestricted.
+
+\sub{4 \quad Recover the simple graph}
+Let $W_v$ be the exact $T$-step endpoints from $v$ and $C_{uv}$ the destinations
+that force $v$ as first step. Writing $R_j(v)$ for exact $j$-step endpoints, we have
+\[
+ B_v=W_v\cup R_{T-1}(v),\qquad A_{uv}=C_{uv}\setminus W_u .
+\]
+The two identities (11) are \lean{Transfer.ball_eq_endpoints} and
+\lean{Transfer.private_eq_exclusive}. For $\eta=2k^2/q$, \lean{Paper.sharpFlags}
+gives all five estimates in Lemma 5.1, including $|A_{uv}|\ge(1-2\eta)P$ and
+$|B_v\cap B_z|\le(\eta+2/d)P$ for $v\ne z$.
+\newpage
+
+\titleline{From a graph to its payers}
+\key{A single edge bound would miss the main difficulty.} The new endpoint $z$ of
+one purchase can help repair many deleted links. At player $u$, the set that matters
+is the union of private targets over \emph{all} purchases by $u$. Its intersection
+with the open $L$-ball about each nonadjacent $z\ne u$ must have size at most $5P/8$.
+The private sets of distinct neighbours are disjoint. This is why the code may sum
+the separate intersections, as proved in \lean{repairTest_of_sum}.
+
+\sub{An executable version of Lemma 2.3}
+\lean{Deterministic.assign G L} takes a decidable graph on finitely many ordered
+vertices and a natural number $L$. It returns the purchases and a count of the
+tentative potential entries. \lean{Deterministic.assign_spec} proves correctness
+under the ball and overlap bounds. These inputs are discharged on the flag graph
+in \lean{Paper.flagInputs}. No choice of price enters the algorithm.
+
+\key{Preprocessing.} \lean{DistanceTable.lean} builds reachable sets and proves the
+distance lookup correct. \lean{FindPiece.lean} and \lean{PieceTable.lean} remove
+simple cycles or paths between residual leaves. A leaf endpoint loses its last
+edge on that path. At every earlier removal it lost incident edges in pairs.
+Thus it originally had odd degree. Closing each such path through the auxiliary
+vertex gives the cycle description in the paper. The code works directly with
+the real vertices.
+
+\key{Exact arithmetic.} For each ordered nonedge, compare the two possible loads
+$a,b$ on the current piece. The product factor is $1+(a-b)/(10\mu)$, where $\mu$
+is the maximum intersection of two distinct balls. The common denominator after
+$j$ pieces is $(10\mu)^j$. Integer comparisons choose a direction for which the
+total potential does not increase. \lean{Potential.lean} proves the logarithmic
+inequality and the $5P/8$ bound. In particular, if $Q=\sum a$ and
+$\Omega=\sum(a+b)$, the bound follows from
+\[
+   2Q-\Omega\le20\mu\log n+\Omega/15\le P/5,\qquad
+   \Omega\le21P/20.
+\]
+ \lean{PayerTable.lean} verifies the cached computation.
+
+\boxnote{\key{What is certified about efficiency?} The table has at most $n^2$
+pieces and the orientation computes at most $2n^4$ tentative entries. Each product
+numerator and denominator fits in $(\lfloor\log_2 n\rfloor+5)j+1$ bits.
+The sum bound uses $j+2$ in place of $j$. These are proved bounds on counts and
+integer sizes. The paper's overall polynomial running time follows by inspecting
+the finite loops and arithmetic. Lean does not model the full cost in bit operations.}
+
+\sub{Why the margin also handles budgets}
+In \lean{Margin.lean}, \lean{prices_of_payers} gives (8). At $p=21\alpha/20$ both
+coefficients are $\alpha/20$. The lemma \lean{margin_of_payers} covers disconnected
+deviations as well. If a legal deviation preserves the budget, the purchase term
+cancels. For a disconnected outcome the budget penalty is at least $n^2$.
+The old distance sum is at most $(n-1)^2$, so the deviation is strictly worse
+in either case. In \lean{BudgetPenalty.lean}, \lean{Budget.Penalty.Result} also specifies the optimum
+diameter two and an actual worst equilibrium, which may differ from $S$.
+\newpage
+
+\titleline{How to reproduce the checks}
+\sub{Build from the pinned sources}
+Install Git, Bash and Lean through \texttt{elan}. In a fresh checkout, keep the
+toolchain and Lake manifest unchanged. Run the first command for the ordinary
+check or the second for the additional replay of the full import closure.
+\begin{verbatim}
+bash verify.sh
+bash verify.sh --fresh
+\end{verbatim}
+The first run also fetches the dependencies and Mathlib cache. The script builds
+both module trees, runs \lean{Audit.lean}, executes a small test of the payer
+algorithm and invokes Lean's kernel replay tool. The extra replay starts from an
+empty Lean environment. It uses the same kernel.
+
+\sub{Check the proof path as well as the theorem}
+The earlier route is still available as \lean{finiteConstructionByAveraging}.
+The main results now use \lean{Paper.flagsWithMargin} or the corresponding
+budget construction. In both paths the new geometry and algorithm enter through
+\lean{Paper.flagInputs}. The second check in \lean{Audit.lean} follows the constants
+referenced by eight compiled proofs. It requires the backward traces, common
+line, exact count, sharp transfer, executable payer proof and margin. It rejects
+dependencies on the old symmetry count, routing shortcut and averaging proof.
+
+The first check visits the local declarations, including generated and private
+ones. It rejects a local axiom, an unsafe declaration or any transitive axiom
+outside \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}.
+The recorded outputs are in \lean{checks/}. For the statement tests, use Python 3
+after building the project.
+\begin{verbatim}
+python3 checks/statement_tests.py
+python3 checks/budget_tests.py
+python3 checks/revision_tests.py
+\end{verbatim}
+The 23 changes include replacing the symmetric difference by a union, changing
+the margin coefficient, and restoring the old weaker overlap constant. Each
+test asks whether the \emph{same proof} still typechecks against the changed
+statement. Rejection alone says nothing about whether the changed claim is true.
+
+\sub{Scope and provenance}
+The ten files under \lean{DegreeDiameter/} come from the Lean development of
+Cames van Batenburg and Korsky. \lean{THIRD_PARTY.md} lists the original files
+and license. The code uses their flag types and completion results.
+The revised covering proof is in \lean{Incidence.lean}. The archived proof guide
+for v2 describes the previous route.
+
+\boxnote{\key{A final human check.} Read the strategy, cost and optimum definitions
+in \lean{Statement.lean}, the joint quantifiers in \lean{Joint.lean} and the penalty
+rule in \lean{BudgetPenalty.lean}. The kernel checks propositions expressed in Lean.
+Matching those propositions to the intended games is a mathematical reading task.}
+\end{document}

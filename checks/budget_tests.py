@@ -3,7 +3,11 @@ The mutations never alter the files on disk.
 """
 from statement_tests import run, root
 
-src = (root / "NCG" / "PositiveBudgets.lean").read_text(encoding="utf-8")
+# Join the penalty definition to the proofs using it, so each mutation
+# has to typecheck against the actual proof, including the universal M.
+src = (root / "NCG" / "BudgetPenalty.lean").read_text(encoding="utf-8")
+strengthened = (root / "NCG" / "MarginFlags.lean").read_text(encoding="utf-8")
+src = "import NCG.Margin\n" + src + "\n" + strengthened[strengthened.index("namespace NCG.Paper"):]
 tests = [
     ("penalty floor", "∀ M : ℝ, (Fintype.card V : ℝ)^2 ≤ M", "∀ M : ℝ, (Fintype.card V : ℝ)^2 ≥ M"),
     ("budget rounding", "b u = (d+1)/2", "b u = (d+3)/2"),

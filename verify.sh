@@ -18,6 +18,7 @@ fi
 "${lake_cmd[@]}" env lean --version
 "${lake_cmd[@]}" build NCG DegreeDiameter
 "${lake_cmd[@]}" env lean -DwarningAsError=true Audit.lean
+"${lake_cmd[@]}" env lean -DwarningAsError=true checks/Algorithm.lean
 LEAN_NUM_THREADS=1 "${lake_cmd[@]}" env leanchecker --verbose NCG DegreeDiameter
 if [[ "${1:-}" == --fresh ]]; then
   LEAN_NUM_THREADS=1 "${lake_cmd[@]}" env leanchecker --fresh --verbose NCG

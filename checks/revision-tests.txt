@@ -1,0 +1,11 @@
+Joint and geometric interfaces compiled.
+Rejected changed statement with type mismatch -- deviation coefficient
+Rejected changed statement with type mismatch -- symmetric difference
+Rejected changed statement with type mismatch -- single ownership
+Rejected changed statement with type mismatch -- half-degree balance
+Rejected changed statement with type mismatch -- complementary rank
+Rejected changed statement with type mismatch -- walk length
+Rejected changed statement with type mismatch -- exact exponent
+Rejected changed statement with type mismatch -- private targets
+Rejected changed statement with type mismatch -- ball intersections
+All 9 revised-interface tests passed.

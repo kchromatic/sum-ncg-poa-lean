@@ -116,12 +116,13 @@ def ProfileResult (S : V → Finset V) (k d : ℕ) : Prop :=
       (∀ U : V → Finset V, valid U → conn (graph U) → social T α ≤ social U α) ∧
       0 < social T α ∧ (k:ℝ)*(1-3/(d:ℝ)) ≤ social S α / social T α
 
-theorem profileResult {S : V → Finset V} (hk : 2 ≤ k) (h : Estimates G k q)
+/-- The diameter, swap and welfare conclusions can be shared by different
+proofs of equilibrium. The new construction supplies strictness via (9). -/
+theorem profileResult_of_strict {S : V → Finset V} (hk : 2 ≤ k) (h : Estimates G k q)
     (hd : ∀ u, (nbr G u).card ≤ (q+1)^k)
-    (he : graph S = G) (hv : valid S) (ho : ∀ u v, v ∈ S u → u ∉ S v)
-    (hpay : ∀ u z, ¬G u z →
-      (∑ v ∈ S u, ((priv G (2*k) u v ∩ ball G (2*k) z).card : ℝ)) ≤
-        5*((((q+1)^k:ℕ):ℝ)^(2*k-1))/8) :
+    (he : graph S = G)
+    (hstrict : ∀ α : ℝ, 8*((((q+1)^k:ℕ):ℝ)^(2*k-1))/((q+1)^k:ℕ) ≤ α →
+        α ≤ 5/6*((((q+1)^k:ℕ):ℝ)^(2*k-1)) → strictNE S α) :
     ProfileResult S k ((q+1)^k) := by
   let d := (q+1)^k
   let P := (d:ℝ)^(2*k-1)
@@ -140,8 +141,7 @@ theorem profileResult {S : V → Finset V} (hk : 2 ≤ k) (h : Estimates G k q)
     exact (h.overlap v z hvz).trans (mul_le_mul_of_nonneg_right h.small hp.le)
   intro α lo hi
   have ha := (margins hk h.large).1.trans lo
-  have hne := strictNE_of_payers hc hL h.diameter hd' hp h.private_lb hsave he hv ho
-    (by intro u z _ hz; rw [div_mul_eq_mul_div]; exact hpay u z hz) lo hi
+  have hne := hstrict α lo hi
   obtain ⟨⟨T, ht, ht', htc⟩, hopt⟩ := starOptimal hn ha
   refine ⟨hne, T, ht, ht', ?_, ?_, ?_⟩
   · rw [htc]; exact hopt
@@ -153,6 +153,25 @@ theorem profileResult {S : V → Finset V} (hk : 2 ≤ k) (h : Estimates G k q)
     have hh := social_lower (by linarith : 0 ≤ α) he hb
     rw [Nat.cast_mul, Nat.cast_ofNat] at hh
     exact hh
+
+theorem profileResult {S : V → Finset V} (hk : 2 ≤ k) (h : Estimates G k q)
+    (hd : ∀ u, (nbr G u).card ≤ (q+1)^k)
+    (he : graph S = G) (hv : valid S) (ho : ∀ u v, v ∈ S u → u ∉ S v)
+    (hpay : ∀ u z, ¬G u z →
+      (∑ v ∈ S u, ((priv G (2*k) u v ∩ ball G (2*k) z).card : ℝ)) ≤
+        5*((((q+1)^k:ℕ):ℝ)^(2*k-1))/8) :
+    ProfileResult S k ((q+1)^k) := by
+  let d := (q+1)^k
+  let P := (d:ℝ)^(2*k-1)
+  have hc := h.connected
+  have hd' : (40:ℝ) ≤ d := by exact_mod_cast h.large
+  have hp : 0 < P := pow_pos (by linarith : 0 < (d:ℝ)) _
+  have hL : 0 < 2*k := by omega
+  apply profileResult_of_strict hk h hd he
+  intro α lo hi
+  have hsave := savings_le hc hd h.large (2*k-1)
+  exact strictNE_of_payers hc hL h.diameter hd' hp h.private_lb hsave he hv ho
+    (by intro u z _ hz; rw [div_mul_eq_mul_div]; exact hpay u z hz) lo hi
 
 /-- The equilibrium profile for any relation meeting the geometric conditions.
 No geometric hypothesis is left in the final finite theorem. -/

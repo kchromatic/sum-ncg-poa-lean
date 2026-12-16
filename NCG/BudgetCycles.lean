@@ -143,13 +143,15 @@ theorem Piece.join (ha : Piece G A) (hi : ∀ u, ¬ G u u) (hs : ∀ u v, G u v 
     · have h1 := ha.eq_card hne
       cases b <;> omega
 
-theorem Piece.cons (ha : Piece G A) (hi : ∀ u, ¬ G u u) (hs : ∀ u v, G u v → G v u)
-    (h : Decomposition (rest G A)) : Decomposition G := by
-  obtain ⟨n,E,he,ht,hb⟩ := h
+theorem Piece.cons_spec (ha : Piece G A) (hi : ∀ u, ¬ G u u) (hs : ∀ u v, G u v → G v u)
+    {n : ℕ} {E : Fin n → V → Bool → Finset V}
+    (h : Decomposes (rest G A) E) : Decomposes G (Fin.cons (side A) E) := by
+  obtain ⟨he,ht,hb⟩ := h
   let F : Fin (n+1) → V → Bool → Finset V := Fin.cons (side A) E
   have fz : F 0 = side A := rfl
   have fs (i : Fin n) : F i.succ = E i := rfl
-  refine ⟨n+1, F, ?_, ?_, ?_⟩
+  change Decomposes G F
+  refine ⟨?_, ?_, ?_⟩
   · intro i
     refine Fin.cases (ha.small) (fun j => he j) i
   · intro u w
@@ -171,9 +173,15 @@ theorem Piece.cons (ha : Piece G A) (hi : ∀ u, ¬ G u u) (hs : ∀ u v, G u v 
     rw [sum_union (h5 u), Fin.sum_univ_succ, hsum u w]
     simp only [fz, fs]
 
-theorem empty_decomp (he : ¬∃ u v, G u v) : Decomposition G := by
+theorem Piece.cons (ha : Piece G A) (hi : ∀ u, ¬ G u u) (hs : ∀ u v, G u v → G v u)
+    (h : Decomposition (rest G A)) : Decomposition G := by
+  obtain ⟨n,E,hE⟩ := h
+  exact ⟨n+1, _, ha.cons_spec hi hs hE⟩
+
+theorem empty_decomp_spec (he : ¬∃ u v, G u v) :
+    Decomposes G (n := 0) Fin.elim0 := by
   have no (u v) : ¬G u v := fun h => he ⟨u,v,h⟩
-  refine ⟨0, Fin.elim0, fun i => Fin.elim0 i, ?_, ?_⟩
+  refine ⟨fun i => Fin.elim0 i, ?_, ?_⟩
   · intro u w
     simp [nbr, no]
   · intro f
@@ -186,7 +194,27 @@ theorem empty_decomp (he : ¬∃ u v, G u v) : Decomposition G := by
     · simp [nbr, no]
     · simp
 
+theorem empty_decomp (he : ¬∃ u v, G u v) : Decomposition G :=
+  ⟨0, Fin.elim0, empty_decomp_spec he⟩
+
 end Budget
+
+/-- Each iteration removes at least one incidence. The number of rows
+is therefore bounded by the initial sum of degrees. -/
+theorem decompose_bounded {V : Type} [Fintype V] (G : V → V → Prop)
+    (hirr : ∀ u, ¬ G u u) (hs : ∀ u v, G u v → G v u) :
+    ∃ m : ℕ, ∃ E : Fin m → V → Bool → Finset V,
+      m ≤ ∑ u, (nbr G u).card ∧ Decomposes G E := by
+  induction n : (∑ u, (nbr G u).card) using Nat.strong_induction_on generalizing G with
+  | h n ih =>
+    by_cases h : ∃ u v, G u v
+    · obtain ⟨A, ha⟩ := Budget.directed_piece hirr hs h
+      have less := ha.less hs
+      rw [n] at less
+      obtain ⟨m, E, hm, hE⟩ := ih _ less _ (fun u h => hirr u h.1)
+        (fun u v h => ⟨hs u v h.1, h.2.2, h.2.1⟩) rfl
+      exact ⟨m+1, _, Nat.succ_le_of_lt (lt_of_le_of_lt hm less), ha.cons_spec hirr hs hE⟩
+    · exact ⟨0, Fin.elim0, Nat.zero_le _, Budget.empty_decomp_spec h⟩
 
 /-- Decompose every finite simple graph into independently flippable pieces.
 Whatever their orientations, each vertex pays either floor or ceiling of
@@ -194,15 +222,7 @@ half its degree. -/
 theorem decompose {V : Type} [Fintype V] (G : V → V → Prop)
     (hirr : ∀ u, ¬ G u u) (hs : ∀ u v, G u v → G v u) :
     Decomposition G := by
-  induction n : (∑ u, (nbr G u).card) using Nat.strong_induction_on generalizing G with
-  | h n ih =>
-    by_cases h : ∃ u v, G u v
-    · obtain ⟨A, ha⟩ := Budget.directed_piece hirr hs h
-      apply ha.cons hirr hs
-      have less := ha.less hs
-      rw [n] at less
-      refine ih _ less _ (fun u h => hirr u h.1) ?_ rfl
-      exact fun u v h => ⟨hs u v h.1, h.2.2, h.2.1⟩
-    · exact Budget.empty_decomp h
+  obtain ⟨m, E, _, hE⟩ := decompose_bounded G hirr hs
+  exact ⟨m, E, hE⟩
 
 end NCG
