@@ -25,7 +25,7 @@ theorem profileResultWithMargin {V : Type} [Fintype V] {k q : ℕ}
     (hb : BalancedTest G (2*k) ((q+1)^k) S) :
     ProfileResult S k ((q+1)^k) ∧ UniformMargin S (2*k) ((q+1)^k) := by
   obtain ⟨he,hv,ho,_,hpay⟩ := hb
-  have hm := uniformMargin_of_payers h.connected (by omega) h.diameter hd h.large
+  have hm := uniformMargin_of_buyers h.connected (by omega) h.diameter hd h.large
     h.private_lb he hv ho hpay
   have hc : conn (graph S) := he.symm ▸ h.connected
   have h40 := h.large

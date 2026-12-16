@@ -10,7 +10,7 @@
 \hypersetup{colorlinks=true,urlcolor=green,linkcolor=green}
 \pagestyle{fancy}\fancyhf{}
 \lhead{\small\sffamily\color{grey}The sum network creation game}
-\rhead{\small\sffamily\color{grey}Lean proof guide\enspace / \enspace v3}
+\rhead{\small\sffamily\color{grey}Lean proof guide\enspace / \enspace v5}
 \renewcommand{\headrulewidth}{0.3pt}
 \cfoot{\small\sffamily\color{grey}\thepage\quad/\quad4}
 \setlength{\parskip}{5pt}\setlength{\parindent}{0pt}
@@ -40,16 +40,18 @@ $S$. Read the statement first. Its proof fits below it in the same file.
 The names in this guide omit the initial \lean{NCG.} unless indicated.}
 
 \sub{Check the game before checking the proof}
-In \lean{Statement.lean}, a strategy $S_u$ is a finite set of players excluding $u$.
-An edge $uv$ exists if either endpoint pays. A unilateral change replaces the entire set
-$S_u$ by any legal $A$. It may include edges already purchased by the other endpoint.
-Mathlib's \lean{SimpleGraph.edist} assigns distance $\infty$ between components.
-The cost is $\alpha |S_u|+\sum_x\dist(u,x)$ and the social cost is its sum over players.
+The agents are the vertices. In \lean{Statement.lean}, agent $u$ chooses a set
+$S_u$ of other agents and buys the links to them. An edge $uv$ exists if either
+endpoint buys it. If both do, there are two buyers and one edge. A unilateral
+deviation replaces $S_u$ by any legal set $A$, including links the other endpoint
+already buys. Mathlib's \lean{SimpleGraph.edist} gives distance $\infty$ between
+components. Each agent's cost is $\alpha |S_u|+\sum_x\dist(u,x)$ and the social
+cost is the sum over all agents.
 
 \key{Check the order of the quantifiers.} Let $k\ge2$ and let $q\ge2^{15}k^5$ be a
-prime power. Set $d=(q+1)^k$, $L=2k$, $T=L-1$ and $P=d^T$. There are $n$ players,
+prime power. Set $d=(q+1)^k$, $L=2k$, $T=L-1$ and $P=d^T$. There are $n$ agents,
 $q^{2k^2}\le n\le d^L$, and a profile $S$ of diameter $L$ and maximum degree $d$.
-The same $S$ works for every $\alpha\in[8P/d,5P/6]$, every player $u$ and every legal $A$.
+Each edge has one buyer, and every agent buys half its incident edges, rounded up or down. The same $S$ works for every $\alpha\in[8P/d,5P/6]$, every agent $u$ and every legal $A$.
 The formal inequality for (9) is
 \[
   \cost_u(S)+\tfrac{\alpha}{20}|A\triangle S_u|
@@ -142,9 +144,9 @@ gives all five estimates in Lemma 5.1, including $|A_{uv}|\ge(1-2\eta)P$ and
 $|B_v\cap B_z|\le(\eta+2/d)P$ for $v\ne z$.
 \newpage
 
-\titleline{From a graph to its payers}
+\titleline{Choosing a buyer for every edge}
 \key{A single edge bound would miss the main difficulty.} The new endpoint $z$ of
-one purchase can help repair many deleted links. At player $u$, the set that matters
+one purchase can help repair many deleted links. For agent $u$, the set that matters
 is the union of private targets over \emph{all} purchases by $u$. Its intersection
 with the open $L$-ball about each nonadjacent $z\ne u$ must have size at most $5P/8$.
 The private sets of distinct neighbours are disjoint. This is why the code may sum
@@ -154,8 +156,7 @@ the separate intersections, as proved in \lean{repairTest_of_sum}.
 \lean{Deterministic.assign G L} takes a decidable graph on finitely many ordered
 vertices and a natural number $L$. It returns the purchases and a count of the
 tentative potential entries. \lean{Deterministic.assign_spec} proves correctness
-under the ball and overlap bounds. These inputs are discharged on the flag graph
-in \lean{Paper.flagInputs}. No choice of price enters the algorithm.
+under the ball and overlap bounds. These bounds hold on the flag graph by \lean{Paper.flagInputs}. No choice of price enters the algorithm.
 
 \key{Preprocessing.} \lean{DistanceTable.lean} builds reachable sets and proves the
 distance lookup correct. \lean{FindPiece.lean} and \lean{PieceTable.lean} remove
@@ -165,29 +166,31 @@ Thus it originally had odd degree. Closing each such path through the auxiliary
 vertex gives the cycle description in the paper. The code works directly with
 the real vertices.
 
-\key{Exact arithmetic.} For each ordered nonedge, compare the two possible loads
-$a,b$ on the current piece. The product factor is $1+(a-b)/(10\mu)$, where $\mu$
-is the maximum intersection of two distinct balls. The common denominator after
-$j$ pieces is $(10\mu)^j$. Integer comparisons choose a direction for which the
-total potential does not increase. \lean{Potential.lean} proves the logarithmic
-inequality and the $5P/8$ bound. In particular, if $Q=\sum a$ and
-$\Omega=\sum(a+b)$, the bound follows from
+\key{Exact arithmetic.} Let $\mu$ be the maximum overlap of two distinct balls.
+If $\mu=0$, all loads vanish. Otherwise, fix an ordered nonedge and write $a,b$
+for its loads in the chosen and opposite directions of a piece. The factor
+$1+(a-b)/(10\mu)$ gives common denominator $(10\mu)^j$ after $j$ pieces.
+Integer comparisons choose a direction for which the total potential does
+not increase. For $Q=\sum a$ and $\Omega=\sum(a+b)$, \lean{Potential.lean}
+proves the logarithmic inequality giving $Q\le5P/8$ from
 \[
    2Q-\Omega\le20\mu\log n+\Omega/15\le P/5,\qquad
    \Omega\le21P/20.
 \]
- \lean{PayerTable.lean} verifies the cached computation.
+\lean{BuyerTable.lean} verifies the cached computation. There are at most $n^2$
+pieces and $2n^4$ tentative entries. Each product numerator and denominator
+fits in $(\lfloor\log_2 n\rfloor+5)j+1$ bits. Sums use $j+2$ in place of $j$.
 
-\boxnote{\key{What is certified about efficiency?} The table has at most $n^2$
-pieces and the orientation computes at most $2n^4$ tentative entries. Each product
-numerator and denominator fits in $(\lfloor\log_2 n\rfloor+5)j+1$ bits.
-The sum bound uses $j+2$ in place of $j$. These are proved bounds on counts and
-integer sizes. The paper's overall polynomial running time follows by inspecting
-the finite loops and arithmetic. Lean does not model the full cost in bit operations.}
+\boxnote{\key{Running time.} Given the adjacency matrix of a connected simple graph of positive diameter,
+\lean{Time.buyer} computes the diameter and returns the same purchases as
+\lean{Deterministic.assign} given that value. Under Proposition 2.2,
+\lean{Time.polynomial_buyers} proves the output guarantees and a polynomial
+bound on the entire computation in a bit-cost array model. The companion
+guide \lean{SUM_Lean_Runtime_v5.pdf} gives the model and proof.}
 
 \sub{Why the margin also handles budgets}
-In \lean{Margin.lean}, \lean{prices_of_payers} gives (8). At $p=21\alpha/20$ both
-coefficients are $\alpha/20$. The lemma \lean{margin_of_payers} covers disconnected
+In \lean{Margin.lean}, \lean{prices_of_buyers} gives (8). At $p=21\alpha/20$ both
+coefficients are $\alpha/20$. The lemma \lean{margin_of_buyers} covers disconnected
 deviations as well. If a legal deviation preserves the budget, the purchase term
 cancels. For a disconnected outcome the budget penalty is at least $n^2$.
 The old distance sum is at most $(n-1)^2$, so the deviation is strictly worse
@@ -197,7 +200,7 @@ diameter two and an actual worst equilibrium, which may differ from $S$.
 
 \titleline{How to reproduce the checks}
 \sub{Build from the pinned sources}
-Install Git, Bash and Lean through \texttt{elan}. In a fresh checkout, keep the
+Install Git and Bash, then Lean through \texttt{elan}. In a fresh checkout, keep the
 toolchain and Lake manifest unchanged. Run the first command for the ordinary
 check or the second for the additional replay of the full import closure.
 \begin{verbatim}
@@ -205,40 +208,40 @@ bash verify.sh
 bash verify.sh --fresh
 \end{verbatim}
 The first run also fetches the dependencies and Mathlib cache. The script builds
-both module trees, runs \lean{Audit.lean}, executes a small test of the payer
-algorithm and invokes Lean's kernel replay tool. The extra replay starts from an
-empty Lean environment. It uses the same kernel.
+both module trees, runs \lean{Audit.lean}, tests both buyer implementations and
+invokes Lean's kernel replay tool. The extra replay uses the same kernel in
+an empty environment.
 
 \sub{Check the proof path as well as the theorem}
-The earlier route is still available as \lean{finiteConstructionByAveraging}.
-The main results now use \lean{Paper.flagsWithMargin} or the corresponding
-budget construction. In both paths the new geometry and algorithm enter through
-\lean{Paper.flagInputs}. The second check in \lean{Audit.lean} follows the constants
-referenced by eight compiled proofs. It requires the backward traces, common
-line, exact count, sharp transfer, executable payer proof and margin. It rejects
-dependencies on the old symmetry count, routing shortcut and averaging proof.
-
-The first check visits the local declarations, including generated and private
-ones. It rejects a local axiom, an unsafe declaration or any transitive axiom
+The audit checks all local declarations, including generated and private
+ones. It rejects local axioms, unsafe declarations and any transitive axiom
 outside \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}.
-The recorded outputs are in \lean{checks/}. For the statement tests, use Python 3
-after building the project.
+
+Eight dependency checks require the backward traces, common line, exact count,
+sharp transfer, deterministic choice of buyers and margin in the main proofs.
+Both the priced and budget constructions use \lean{Paper.flagInputs}.
+The audit excludes the earlier symmetry, routing and averaging arguments from
+these paths. The old proof remains available as \lean{finiteConstructionByAveraging}.
+
+Four more checks trace the running-time theorem, the matrix representation,
+multiplication and lookup. See \lean{checks/} for the logs. After building, run
+the interface tests with Python 3.
 \begin{verbatim}
 python3 checks/statement_tests.py
 python3 checks/budget_tests.py
 python3 checks/revision_tests.py
+python3 checks/time_tests.py
 \end{verbatim}
-The 23 changes include replacing the symmetric difference by a union, changing
-the margin coefficient, and restoring the old weaker overlap constant. Each
+The 29 changes include replacing the symmetric difference by a union, changing
+the margin coefficient, reversing buyer direction and altering the time bound. Each
 test asks whether the \emph{same proof} still typechecks against the changed
 statement. Rejection alone says nothing about whether the changed claim is true.
 
 \sub{Scope and provenance}
-The ten files under \lean{DegreeDiameter/} come from the Lean development of
+The ten Lean files under \lean{DegreeDiameter/} come from the Lean development of
 Cames van Batenburg and Korsky. \lean{THIRD_PARTY.md} lists the original files
 and license. The code uses their flag types and completion results.
-The revised covering proof is in \lean{Incidence.lean}. The archived proof guide
-for v2 describes the previous route.
+The covering proof used here is in \lean{Incidence.lean}.
 
 \boxnote{\key{A final human check.} Read the strategy, cost and optimum definitions
 in \lean{Statement.lean}, the joint quantifiers in \lean{Joint.lean} and the penalty

@@ -1,7 +1,7 @@
 import NCG.PoA
 
 /-!
-The supremum over finite player sets is attained on the canonical vertex set
+The supremum over finite agent sets is attained on the canonical vertex set
 `Fin n` whenever an equilibrium exists. This also justifies the use of
 extended nonnegative real suprema in the literal price-of-anarchy theorem.
 -/

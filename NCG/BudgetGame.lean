@@ -9,7 +9,7 @@ import Mathlib.Tactic.Linarith
 /-!
 # SUM with prescribed positive link budgets
 
-In the version of Ehsani et al. every player must buy exactly their own
+In the version of Ehsani et al. every agent must buy exactly their own
 budget of distinct links, and pays only a distance sum. The distance between
 different components is n². The social objective is the diameter, with the
 same disconnected-distance convention. Reciprocal purchases are allowed.
@@ -22,7 +22,7 @@ open scoped Classical ENNReal
 
 variable {V : Type} [Fintype V]
 
-/-- Buyers other than u put no constraint on the choices of u. -/
+/-- The other agents put no constraint on the choices of u. -/
 def feasible (b : V → ℕ) (S : V → Finset V) : Prop :=
   valid S ∧ ∀ u, (S u).card = b u
 
@@ -65,7 +65,7 @@ theorem hops_of_conn {S : V → Finset V} (h : conn (graph S)) (u v : V) :
 theorem expense_of_conn {S : V → Finset V} (h : conn (graph S)) (u : V) :
     expense S u = sigma (graph S) u := by simp [expense, hops_of_conn h, sigma]
 
-/- If one player can reach everybody in an undirected network it is connected. -/
+/- If one agent can reach everybody in an undirected network it is connected. -/
 omit [Fintype V] in
 private theorem conn_from (S : V → Finset V) (u : V)
     (h : ∀ v, ∃ m, steps (graph S) m u v) : conn (graph S) := by
@@ -254,8 +254,8 @@ private theorem complete_of_small {T : V → Finset V} (hn : 2 ≤ Fintype.card 
     have := Nat.pow_le_pow_left hn 2
     omega
 
-/-- In particular, budgets obtained from any noncomplete singly owned
-strict equilibrium with positive outdegrees have optimal diameter two. -/
+/-- Budgets from a noncomplete strict equilibrium with one buyer per edge
+and positive outdegrees have optimal diameter two. -/
 theorem optimal_two {S : V → Finset V} (hv : valid S)
     (hone : ∀ u v, v ∈ S u → u ∉ S v)
     (hpos : ∀ u, 1 ≤ (S u).card) (hn : 2 ≤ Fintype.card V)

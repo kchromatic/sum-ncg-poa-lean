@@ -19,18 +19,18 @@ open Finset
 
 variable {V : Type} [Fintype V] [DecidableEq V]
 
-private abbrev adj (D : Finset (V × V)) (u v : V) : Prop := (u,v) ∈ D
+abbrev adj (D : Finset (V × V)) (u v : V) : Prop := (u,v) ∈ D
 
-private def pairs (G : V → V → Prop) [DecidableRel G] : Finset (V × V) :=
+def pairs (G : V → V → Prop) [DecidableRel G] : Finset (V × V) :=
   univ.filter (fun p => G p.1 p.2)
 
 omit [DecidableEq V] in
-private theorem pairs_adj (G : V → V → Prop) [DecidableRel G] :
+theorem pairs_adj (G : V → V → Prop) [DecidableRel G] :
     adj (pairs G) = G := by
   funext u v
   simp [adj, pairs]
 
-private def removeBoth (D A : Finset (V × V)) : Finset (V × V) :=
+def removeBoth (D A : Finset (V × V)) : Finset (V × V) :=
   D.filter fun p => p ∉ A ∧ p.swap ∉ A
 
 omit [Fintype V] in
@@ -40,7 +40,7 @@ private theorem removeBoth_adj (D A : Finset (V × V)) :
   simp [adj, removeBoth, rest]
 
 omit [Fintype V] in
-private theorem removeBoth_lt {D A : Finset (V × V)} (ha : Piece (adj D) (adj A)) :
+theorem removeBoth_lt {D A : Finset (V × V)} (ha : Piece (adj D) (adj A)) :
     (removeBoth D A).card < D.card := by
   obtain ⟨u,v,huv⟩ := ha.edge
   apply card_lt_card
@@ -49,7 +49,7 @@ private theorem removeBoth_lt {D A : Finset (V × V)} (ha : Piece (adj D) (adj A
   exact (mem_filter.mp (h (show (u,v) ∈ D from ha.sub _ _ huv))).2.1 huv
 
 /-- One row offers the forward and the reverse orientation. -/
-private def row (A : Finset (V × V)) (u : V) (b : Bool) : Finset V :=
+def row (A : Finset (V × V)) (u : V) (b : Bool) : Finset V :=
   univ.filter fun v => (if b then (u,v) else (v,u)) ∈ A
 
 private theorem row_eq (A : Finset (V × V)) : row A = side (adj A) := by
@@ -59,11 +59,11 @@ private theorem row_eq (A : Finset (V × V)) : row A = side (adj A) := by
 
 variable (pick : ∀ H : V → V → Prop, [DecidableRel H] → V → V → Bool)
 
-private def selected (D : Finset (V × V)) : Finset (V × V) :=
+def selected (D : Finset (V × V)) : Finset (V × V) :=
   let choose := pick (adj D)
   pairs (fun u v => choose u v = true)
 
-private def tableLoop : ℕ → Finset (V × V) → Σ m : ℕ, Fin m → V → Bool → Finset V
+def tableLoop : ℕ → Finset (V × V) → Σ m : ℕ, Fin m → V → Bool → Finset V
   | 0, _ => ⟨0, Fin.elim0⟩
   | fuel + 1, D =>
     if D = ∅ then ⟨0, Fin.elim0⟩
@@ -122,7 +122,7 @@ private theorem tableLoop_spec (fuel : ℕ) (D : Finset (V × V)) (hf : D.card �
 
 /-- The returned table has at most n² rows. All of its orientations give
 exactly G, assign each edge once, and round each outdegree to half its
-degree. The weight identities needed for the payer argument hold as well. -/
+degree. The weight identities needed for the buyer argument hold as well. -/
 theorem pieceTable_spec (G : V → V → Prop) [DecidableRel G]
     (hirr : ∀ u, ¬ G u u) (hs : ∀ u v, G u v → G v u) :
     (pieceTable pick G).1 ≤ Fintype.card V ^ 2 ∧ Decomposes G (pieceTable pick G).2 := by

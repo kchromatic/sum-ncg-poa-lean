@@ -217,8 +217,8 @@ theorem decompose_bounded {V : Type} [Fintype V] (G : V → V → Prop)
     · exact ⟨0, Fin.elim0, Nat.zero_le _, Budget.empty_decomp_spec h⟩
 
 /-- Decompose every finite simple graph into independently flippable pieces.
-Whatever their orientations, each vertex pays either floor or ceiling of
-half its degree. -/
+For any orientations of the pieces, each vertex buys half its incident
+edges, rounded up or down. -/
 theorem decompose {V : Type} [Fintype V] (G : V → V → Prop)
     (hirr : ∀ u, ¬ G u u) (hs : ∀ u v, G u v → G v u) :
     Decomposition G := by

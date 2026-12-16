@@ -17,7 +17,7 @@ structure Geometry (R : V → V → Prop) (k q : ℕ) : Prop where
     (univ.filter (fun x => steps R (2*k-1) v x ∧ steps R (2*k-1) z x)).card * (q+1) ≤
     k*(2*k-1)*((q+1)^k)^(2*k-1)
 
-/-- The hypotheses sufficient for the ownership and welfare arguments. -/
+/-- The hypotheses sufficient for the buyer assignment and welfare arguments. -/
 structure Estimates (G : V → V → Prop) (k q : ℕ) : Prop where
   connected : conn G
   diameter : ∀ u v, dist G u v ≤ 2*k

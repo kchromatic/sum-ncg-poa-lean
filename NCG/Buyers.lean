@@ -9,9 +9,9 @@ import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
 
 /-!
-# Choosing the payers, simultaneously for all potential new edges
+# Choosing the buyers, simultaneously for all potential new edges
 
-We use a finite sum over all bit strings. For a fixed player only distinct
+We use a finite sum over all bit strings. For a fixed agent only distinct
 coordinates of the string matter. The correction in the exponent makes
 each factor have average at most one. A violation makes one product
 strictly larger than the total number of constraints, so a string whose
@@ -57,17 +57,17 @@ private theorem bitProduct {I J : Type} [Fintype I] [Fintype J] [DecidableEq J]
     _ = _ := by simp
 
 /-- The centred exponent for the cost contribution of a single coin. -/
-private def payerScore (t a : ℝ) (b : Bool) : ℝ :=
+private def buyerScore (t a : ℝ) (b : Bool) : ℝ :=
   t * ((if b then a else 0) - a / 2) - t^2 / 8 * a^2
 
 private theorem score_bound (t a : ℝ) :
-    exp (payerScore t a true) + exp (payerScore t a false) ≤ 2 := by
+    exp (buyerScore t a true) + exp (buyerScore t a false) ≤ 2 := by
   let x := t * a / 2
-  have ht : payerScore t a true = x - x^2 / 2 := by
-    simp [payerScore, x]
+  have ht : buyerScore t a true = x - x^2 / 2 := by
+    simp [buyerScore, x]
     ring
-  have hf : payerScore t a false = -x - x^2 / 2 := by
-    simp [payerScore, x]
+  have hf : buyerScore t a false = -x - x^2 / 2 := by
+    simp [buyerScore, x]
     ring
   rw [ht, hf, exp_sub, exp_sub, ← add_div, div_le_iff₀ (exp_pos _)]
   have HC := Real.cosh_le_exp_half_sq x
@@ -81,7 +81,7 @@ private theorem score_large {V : Type} [Fintype V] (w : V → ℝ) (ρ : ℝ)
     (wn : ∀ v, 0 ≤ w v) (wb : ∀ v, w v ≤ ρ)
     (ws : ∑ v, w v ≤ 1 + 2/(40:ℝ))
     (f : V → Bool) (bad : 5/8 < ∑ v, if f v then w v else 0) :
-    (Fintype.card (V × V) : ℝ) < exp (∑ v, payerScore (1/(5*ρ)) (w v) (f v)) := by
+    (Fintype.card (V × V) : ℝ) < exp (∑ v, buyerScore (1/(5*ρ)) (w v) (f v)) := by
   have hw : ∑ v, (w v)^2 ≤ 2 * ρ := by
     calc
       _ ≤ ∑ v, w v * ρ := Finset.sum_le_sum fun v _ => by
@@ -109,13 +109,13 @@ private theorem score_large {V : Type} [Fintype V] (w : V → ℝ) (ρ : ℝ)
       linarith only [mul_lt_mul_of_pos_left gap ht,
         mul_le_mul_of_nonneg_left hw (by positivity : 0 ≤ t^2 / 8)]
     _ = _ := by
-      simp only [payerScore, Finset.sum_sub_distrib, ← Finset.mul_sum, ← Finset.sum_div]
+      simp only [buyerScore, Finset.sum_sub_distrib, ← Finset.mul_sum, ← Finset.sum_div]
       rfl
 
 /-- Lemma 2.3 in weighted form. For fixed u,z the weight of the incident
 edge uv is the fraction of a private set that z can recover, measured in
 units of P. Zero weights encode pairs that need no constraint. -/
-theorem choosePayers {V : Type} [Fintype V] (w : V → V → V → ℝ) (ρ : ℝ)
+theorem chooseBuyers {V : Type} [Fintype V] (w : V → V → V → ℝ) (ρ : ℝ)
     (hp : 0 < ρ) (hr : 200*ρ*Real.log (Fintype.card V) ≤ 1) (hn : 2 ≤ Fintype.card V)
     (_w0 : ∀ u z, w u z u = 0) (wn : ∀ u z v, 0 ≤ w u z v)
     (wb : ∀ u z v, w u z v ≤ ρ) (ws : ∀ u z, ∑ v, w u z v ≤ 1 + 2/(40:ℝ)) :
@@ -138,10 +138,10 @@ theorem choosePayers {V : Type} [Fintype V] (w : V → V → V → ℝ) (ρ : �
   -- Bound the total potential by summing first over all bit strings.
   let t := 1/(5*ρ)
   let potential (x : V × V → Bool) (p : V × V) :=
-    exp (∑ v, payerScore t (w p.1 p.2 v) (pay x p.1 v))
+    exp (∑ v, buyerScore t (w p.1 p.2 v) (pay x p.1 v))
   have avg (p : V × V) :
       ∑ x, potential x p ≤ (Fintype.card (V × V → Bool) : ℝ) := by
-    let g (v : V) (b : Bool) := exp (payerScore t (w p.1 p.2 v) (turn p.1 v b))
+    let g (v : V) (b : Bool) := exp (buyerScore t (w p.1 p.2 v) (turn p.1 v b))
     have hg (v : V) : g v true + g v false ≤ 2 := by
       by_cases h : idx p.1 < idx v
       · simpa [g, turn, h] using score_bound t (w p.1 p.2 v)
@@ -204,10 +204,10 @@ theorem priv_inter_le (hc : conn G) (hL : 0 < L) (u z : V) (s : Finset V) :
   rw [biUnion_inter, card_biUnion hd] at h
   exact_mod_cast h
 
-/-- Choice of payers for the underlying graph, with one common orientation
+/-- Choice of buyers for the underlying graph, with one common orientation
 for all possible deviations and prices. This sums the intersection sizes
 of the individual private sets, which are pairwise disjoint. -/
-theorem payerProfile (G : V → V → Prop) (L : ℕ) (ρ P : ℝ)
+theorem buyerProfile (G : V → V → Prop) (L : ℕ) (ρ P : ℝ)
     (hc : conn G) (hirr : ∀ x, ¬ G x x) (hsym : ∀ x y, G x y → G y x)
     (hp : 0 < ρ) (hr : 200*ρ*Real.log (Fintype.card V) ≤ 1) (hn : 2 ≤ Fintype.card V)
     (hL : 0 < L) (hP : 0 < P)
@@ -244,7 +244,7 @@ theorem payerProfile (G : V → V → Prop) (L : ℕ) (ρ P : ℝ)
     simp only [w, if_neg hz, ← Finset.sum_div]
     exact (div_le_iff₀ hP).2 ((priv_inter_le hc hL u z univ).trans (hB z))
   obtain ⟨f, hf, hb⟩ :=
-    choosePayers w ρ hp hr hn (fun u z => hw u z u (hirr u)) wn wb ws
+    chooseBuyers w ρ hp hr hn (fun u z => hw u z u (hirr u)) wn wb ws
   let S (u : V) := (univ.filter fun v => f u v = true).filter (G u)
   have hS (u v : V) : v ∈ S u ↔ f u v = true ∧ G u v := by simp [S]
   refine ⟨S, ?_, ?_, ?_, ?_⟩

@@ -5,7 +5,7 @@ import NCG.BudgetPenalty
 # One profile for priced and budget equilibria
 
 A balanced assignment passing the repair test supplies all the conclusions
-at once. The geometric estimates and the payer assignment are separate
+at once. The geometric estimates and the buyer assignment are separate
 inputs, so either can be replaced without having to reconstruct the proof
 for budgets. The specializations to flags and to prime powers make those
 inputs explicit and then discharge them.
@@ -51,7 +51,7 @@ theorem budgetWitnessWithMargin_of_estimates {V : Type} [Fintype V] [Nonempty V]
 
 /-- The field-level assembly only uses the two inputs stated here.
 In particular it does not depend on a particular proof of the first-step
-count or on a particular method of assigning payers. -/
+count or on a particular method of assigning buyers. -/
 theorem positiveBudgetFlagsWithMargin_of_estimates
     (K : Type) [Field K] [Finite K] (k : ℕ) [Fintype (E K k)]
     (hk : 2 ≤ k) (hlo : (Nat.card K)^(2*k^2) ≤ Fintype.card (E K k))

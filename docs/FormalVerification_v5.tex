@@ -1,0 +1,12 @@
+% Formal Verification paragraph from the manuscript of 16 December 2026.
+\paragraph{Formal Verification.}
+Our Lean~4 formalization~\cite{ABGLLean} verifies Theorems~\ref{thm:main} and~\ref{thm:swap}
+and Corollaries~\ref{cor:asym} and~\ref{cor:price}.%
+\ifbudget{} The formalization also covers Corollary~\ref{cor:budget} on positive budgets.\fi{}
+As in the proof below, we use the exact reachability test~\eqref{eq:incidence}
+and the first-step count of Lemma~\ref{lem:count} to prove the estimates in
+Lemma~\ref{lem:transfer}. We also verified the deterministic choice of buyers
+in Lemma~\ref{lem:buyers} and the bound~\eqref{eq:margin} for every unilateral deviation.
+For the flag geometry we build on the
+\href{https://github.com/woutercvb/wewantmoore/tree/d59bd80ea93fabb9faf769e790ab47692645e022}{Lean development}
+of Cames van Batenburg and Korsky~\cite{CK}.

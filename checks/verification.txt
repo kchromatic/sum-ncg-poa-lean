@@ -1,5 +1,5 @@
 Lean (version 4.32.2, x86_64-unknown-linux-gnu, commit f3b06c705e6c85f5314019d5d3baab0fec5b580c, Release)
-⚠ [1615/1830] Replayed DegreeDiameter.CompletionCount
+⚠ [1615/1678] Replayed DegreeDiameter.CompletionCount
 warning: DegreeDiameter/CompletionCount.lean:178:2: try 'simp' instead of 'simpa'
 
 Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
@@ -136,7 +136,7 @@ consider restructuring your `variable` declarations so that the variables are no
   omit [FiniteDimensional K V] [Finite K] [Finite V] in theorem ...
 
 Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
-Build completed successfully (2641 jobs).
+Build completed successfully (2663 jobs).
 'NCG.Statement.finite' depends on axioms: [propext, Classical.choice, Quot.sound]
 'NCG.Statement.unbounded' depends on axioms: [propext, Classical.choice, Quot.sound]
 'NCG.Statement.fixedPrice' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -171,7 +171,7 @@ Build completed successfully (2641 jobs).
 'NCG.MathlibGame.poa_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
 'NCG.PoA_attained' depends on axioms: [propext, Classical.choice, Quot.sound]
 'NCG.copying_gain' depends on axioms: [propext, Classical.choice, Quot.sound]
-'NCG.balancedPayerProfile' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NCG.balancedBuyerProfile' depends on axioms: [propext, Classical.choice, Quot.sound]
 'NCG.Statement.joint' depends on axioms: [propext, Classical.choice, Quot.sound]
 'NCG.Paper.positiveBudgetsWithMargin' depends on axioms: [propext, Classical.choice, Quot.sound]
 'NCG.Paper.flagsWithMargin' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -191,9 +191,9 @@ Build completed successfully (2641 jobs).
 'NCG.Fold.card_forcedRanks' depends on axioms: [propext, Classical.choice, Quot.sound]
 'NCG.Fold.card_exclusive' depends on axioms: [propext, Classical.choice, Quot.sound]
 'NCG.sufficientWithMargin' depends on axioms: [propext, Classical.choice, Quot.sound]
-'NCG.prices_of_payers' depends on axioms: [propext, Classical.choice, Quot.sound]
-'NCG.margin_of_payers' depends on axioms: [propext, Classical.choice, Quot.sound]
-'NCG.uniformMargin_of_payers' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NCG.prices_of_buyers' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NCG.margin_of_buyers' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NCG.uniformMargin_of_buyers' depends on axioms: [propext, Classical.choice, Quot.sound]
 'NCG.Deterministic.assign_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
 'NCG.Deterministic.distanceTable_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
 'NCG.Deterministic.buildDistanceTable_size' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -203,7 +203,41 @@ Build completed successfully (2641 jobs).
 'NCG.Deterministic.total_bits' depends on axioms: [propext, Classical.choice, Quot.sound]
 'NCG.Deterministic.orient_load' depends on axioms: [propext, Classical.choice, Quot.sound]
 'NCG.Deterministic.run_updates' depends on axioms: [propext, Classical.choice, Quot.sound]
-Checked 2286 local declarations (1868 theorem declarations) from 76 modules.
+'NCG.Time.matrix_certificate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NCG.Time.time_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NCG.Time.time_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NCG.Time.time_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NCG.Time.buyer_certificate' depends on axioms: [propext]
+'NCG.Time.input_bit_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NCG.Time.execute_agrees' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NCG.Time.polynomial_buyers' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NCG.Time.withLength_agrees' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NCG.Time.buyer_agrees' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NCG.Time.Term.execute_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NCG.Time.Term.execute_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NCG.Time.Term.polynomial_eval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NCG.Time.Term.bill_le_pow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NCG.Time.Term.degree_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NCG.Time.Term.fits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NCG.Time.Term.packed_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NCG.Time.Term.executed_product' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NCG.Time.Term.executed_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NCG.Time.Term.executed_lookup' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NCG.Time.Term.executed_partial_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NCG.Time.Gates.schoolbook_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NCG.Time.Gates.ripple_spec' depends on axioms: [propext, Quot.sound]
+'NCG.Time.Gates.scanPacket_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NCG.Time.fee_covers' depends on axioms: [propext, Quot.sound]
+'NCG.Time.scanFirst_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NCG.Time.scanSum_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NCG.Time.scanGet_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NCG.Time.pieces_eval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NCG.Time.find_eval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NCG.Time.distance_eval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NCG.Time.overlapSize_eval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NCG.Time.loads_eval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NCG.Time.orientBits_eval' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checked 3934 local declarations (3097 theorem declarations) from 98 modules.
 Transitive axiom allowlist passed. No local axioms or unsafe declarations.
 Proof path passed for NCG.Statement.finite (1100 local dependencies).
 Proof path passed for NCG.Statement.unbounded (1124 local dependencies).
@@ -213,82 +247,113 @@ Proof path passed for NCG.Paper.fixedPriceStrict (1119 local dependencies).
 Proof path passed for NCG.Paper.growth (1130 local dependencies).
 Proof path passed for NCG.Paper.positiveBudgets (1121 local dependencies).
 Proof path passed for NCG.Statement.joint (1152 local dependencies).
+Proof path passed for NCG.Time.polynomial_buyers (836 local dependencies).
+Proof path passed for NCG.Time.matrix_certificate (364 local dependencies).
+Proof path passed for NCG.Time.Term.executed_product (238 local dependencies).
+Proof path passed for NCG.Time.Term.executed_lookup (228 local dependencies).
 Passed all 64 graphs on four labelled vertices.
-replaying DegreeDiameter
-replaying DegreeDiameter.OddEvenRoute
-replaying DegreeDiameter.CommonBasis
-replaying DegreeDiameter.ExactOrder
-replaying DegreeDiameter.FlagSpace
+Passed all 1024 pairs of five-bit factors and their gate counts.
+Time checked on all 8 simple graphs of order 3. Purchases match on all 4 connected ones.
+Boundary cases n=0,1 and the two-vertex path passed.
 replaying DegreeDiameter.Symmetry
+replaying DegreeDiameter.CommonBasis
 replaying DegreeDiameter.FiniteFieldModels
-replaying DegreeDiameter.CompletionCount
-replaying DegreeDiameter.HalvedFlags
 replaying DegreeDiameter.Lemma21
+replaying DegreeDiameter.HalvedFlags
 replaying DegreeDiameter.FlagEnumeration
-replaying NCG.Welfare
-replaying NCG.CountBridge
-replaying NCG.PoA
-replaying NCG.BudgetGame
-replaying NCG.PositiveBudgets
-replaying NCG.MarginFlags
-replaying NCG.DeviationsSuff
-replaying NCG.Joint
-replaying NCG.PieceTable
-replaying NCG.Incidence
-replaying NCG.WalkData
-replaying NCG.CountPrefix
-replaying NCG.Construction
-replaying NCG.BudgetDefs
-replaying NCG.Copying
-replaying NCG.Paper
-replaying NCG.Star
-replaying NCG.Transfer
-replaying NCG.Overlap
-replaying NCG.FoldDegree
-replaying NCG.OverlapCount
-replaying NCG.DistanceTable
+replaying DegreeDiameter.ExactOrder
+replaying DegreeDiameter.CompletionCount
+replaying DegreeDiameter.FlagSpace
+replaying DegreeDiameter.OddEvenRoute
+replaying DegreeDiameter
+replaying NCG
 replaying NCG.DeviationsBridge
-replaying NCG.TransferCount
-replaying NCG.BudgetChains
-replaying NCG.TransferNumerics
-replaying NCG.Deviations
-replaying NCG.Savings
-replaying NCG.BudgetPenalty
-replaying NCG.Revision
-replaying NCG.Statement
-replaying NCG.ExtensionCount
-replaying NCG.BudgetProbability
-replaying NCG.PayerTable
+replaying NCG.WalkData
 replaying NCG.TransferSharp
-replaying NCG.FirstStepProduct
-replaying NCG.Extensions
-replaying NCG.Deterministic
-replaying NCG.Lifting
-replaying NCG.Margin
-replaying NCG.Asymptotics
-replaying NCG.Results
-replaying NCG.ForcedStep
-replaying NCG.ExactCount
-replaying NCG.TransferWalk
-replaying NCG.Payers
-replaying NCG.BudgetCycles
-replaying NCG.Geometry
-replaying NCG.Steering
+replaying NCG.PoA
+replaying NCG.Joint
 replaying NCG.Potential
+replaying NCG.CountBridge
+replaying NCG.CountPrefix
+replaying NCG.Revision
+replaying NCG.BudgetProbabilityCore
+replaying NCG.FoldDegree
 replaying NCG.Relabel
-replaying NCG.OverlapLocal
-replaying NCG.FoldCore
-replaying NCG.PayerAlgorithm
-replaying NCG.NewTransfer
-replaying NCG.FoldWalk
+replaying NCG.BuyerTable
+replaying NCG.DistanceTable
 replaying NCG.OverlapSpace
-replaying NCG.OverlapWalk
-replaying NCG.ForcedRanks
-replaying NCG.Defs
+replaying NCG.BudgetChains
+replaying NCG.TransferWalk
+replaying NCG.OverlapCount
+replaying NCG.Deviations
+replaying NCG.Welfare
+replaying NCG.MarginFlags
+replaying NCG.BudgetProbability
 replaying NCG.Fold
+replaying NCG.Extensions
+replaying NCG.NewTransfer
+replaying NCG.BuyerAlgorithm
+replaying NCG.ForcedRanks
+replaying NCG.Steering
+replaying NCG.Copying
+replaying NCG.FoldWalk
+replaying NCG.BudgetDefs
+replaying NCG.Deterministic
+replaying NCG.BudgetCycles
+replaying NCG.TransferCount
+replaying NCG.Savings
+replaying NCG.PieceTable
+replaying NCG.Defs
+replaying NCG.OverlapWalk
+replaying NCG.Paper
+replaying NCG.BudgetPenalty
+replaying NCG.Overlap
+replaying NCG.DeviationsSuff
+replaying NCG.ForcedStep
+replaying NCG.Asymptotics
+replaying NCG.PositiveBudgets
+replaying NCG.Lifting
+replaying NCG.Time.Interface
+replaying NCG.Time.Orient
+replaying NCG.Time.Agreement
+replaying NCG.Time.Widths
+replaying NCG.Time.Machine
+replaying NCG.Time.Packing
+replaying NCG.Time.Language
+replaying NCG.Time.Arrays
+replaying NCG.Time.Program
+replaying NCG.Time.Registers
+replaying NCG.Time.Prices
+replaying NCG.Time.Polynomial
+replaying NCG.Time.Allowance
+replaying NCG.Time.Decomp
+replaying NCG.Time.Degree
+replaying NCG.Time.Execution
+replaying NCG.Time.Scans
+replaying NCG.Time.Lookup
+replaying NCG.Time.Distances
+replaying NCG.Time.Weights
+replaying NCG.Time.Find
+replaying NCG.Time.Runtime
+replaying NCG.ExtensionCount
+replaying NCG.TransferNumerics
+replaying NCG.Incidence
+replaying NCG.ExactCount
+replaying NCG.OverlapLocal
+replaying NCG.Margin
 replaying NCG.FindPiece
 replaying NCG.Counts
-replaying NCG.BudgetProbabilityCore
-replaying NCG
-replaying NCG with --fresh
+replaying NCG.Construction
+replaying NCG.Star
+replaying NCG.FirstStepProduct
+replaying NCG.Statement
+replaying NCG.Transfer
+replaying NCG.Results
+replaying NCG.Buyers
+replaying NCG.FoldCore
+replaying NCG.BudgetGame
+replaying NCG.Geometry
 Verification completed successfully.
+
+Additional kernel replay in an empty environment
+replaying NCG with --fresh

@@ -1,7 +1,7 @@
 Joint and geometric interfaces compiled.
 Rejected changed statement with type mismatch -- deviation coefficient
 Rejected changed statement with type mismatch -- symmetric difference
-Rejected changed statement with type mismatch -- single ownership
+Rejected changed statement with type mismatch -- one buyer per edge
 Rejected changed statement with type mismatch -- half-degree balance
 Rejected changed statement with type mismatch -- complementary rank
 Rejected changed statement with type mismatch -- walk length

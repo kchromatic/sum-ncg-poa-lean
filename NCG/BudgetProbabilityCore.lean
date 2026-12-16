@@ -1,4 +1,4 @@
-import NCG.Payers
+import NCG.Buyers
 import NCG.BudgetDefs
 
 /-!
@@ -6,7 +6,7 @@ import NCG.BudgetDefs
 
 A cycle orientation determines one of two possible contributions to each
 constraint. This file proves the simultaneous bound for an arbitrary
-finite family of such binary choices. As in the original payer argument
+finite family of such binary choices. As in the original buyer argument
 all probabilities are evaluated by finite sums.
 -/
 
@@ -109,7 +109,7 @@ theorem chooseCycleBits (a : V → V → I → Bool → ℝ) (ρ : ℝ)
 /-- Apply the binary choice bound to one bit per orientable piece of
 the decomposition. The weight associated with each choice is a sum
 over at most one neighbour of the fixed vertex. -/
-theorem balancedPayerProfile_of_decomposition (G : V → V → Prop) (L : ℕ) (ρ P : ℝ)
+theorem balancedBuyerProfile_of_decomposition (G : V → V → Prop) (L : ℕ) (ρ P : ℝ)
     (hc : conn G) (hD : Decomposition G)
     (hp : 0 < ρ) (hr : 200*ρ*Real.log (Fintype.card V) ≤ 1) (hn : 2 ≤ Fintype.card V)
     (hL : 0 < L) (hP : 0 < P)

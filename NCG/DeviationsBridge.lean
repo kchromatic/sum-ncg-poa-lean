@@ -98,15 +98,15 @@ variable [Fintype V] {α : ℝ}
 def distanceSum (G : SimpleGraph V) (u : V) : ℝ≥0∞ :=
   ∑ x, (G.edist u x : ℝ≥0∞)
 
-def playerCost (S : V → Finset V) (α : ℝ) (u : V) : ℝ≥0∞ :=
+def agentCost (S : V → Finset V) (α : ℝ) (u : V) : ℝ≥0∞ :=
   ENNReal.ofReal α * (S u).card + distanceSum (network S) u
 
-def totalCost (S : V → Finset V) (α : ℝ) : ℝ≥0∞ := ∑ u, playerCost S α u
+def totalCost (S : V → Finset V) (α : ℝ) : ℝ≥0∞ := ∑ u, agentCost S α u
 
 /-- All legal unilateral deviations, with no restriction on connectivity. -/
 def strictEquilibrium (S : V → Finset V) (α : ℝ) : Prop :=
   valid S ∧ ∀ u (T : Finset V), u ∉ T → T ≠ S u →
-    playerCost S α u < playerCost (Function.update S u T) α u
+    agentCost S α u < agentCost (Function.update S u T) α u
 
 /-- All incident edge deletions and swaps, including swaps that try to
 add an edge that already exists. -/
@@ -131,23 +131,23 @@ theorem distanceSum_infinite (hc : ¬ conn G.Adj) (u : V) : distanceSum G u = �
   exact ENNReal.sum_eq_top.mpr ⟨v, mem_univ v,
     by rw [SimpleGraph.edist_eq_top_of_not_reachable hv, ENat.toENNReal_top]⟩
 
-theorem playerCost_eq (hv : valid S) (hc : conn (graph S)) (hα : 0 ≤ α) (u : V) :
-    playerCost S α u = ENNReal.ofReal (cost S α u) := by
+theorem agentCost_eq (hv : valid S) (hc : conn (graph S)) (hα : 0 ≤ α) (u : V) :
+    agentCost S α u = ENNReal.ofReal (cost S α u) := by
   have hp : conn (network S).Adj := by rw [network_adj hv]; exact hc
-  unfold playerCost cost
+  unfold agentCost cost
   rw [distanceSum_eq hp, network_adj hv, ENNReal.ofReal_add (by positivity)
     (by unfold sigma; positivity), ENNReal.ofReal_mul hα, ENNReal.ofReal_natCast]
 
-theorem playerCost_infinite (hv : valid S) (hc : ¬ conn (graph S)) (α : ℝ) (u : V) :
-    playerCost S α u = ∞ := by
+theorem agentCost_infinite (hv : valid S) (hc : ¬ conn (graph S)) (α : ℝ) (u : V) :
+    agentCost S α u = ∞ := by
   have hp : ¬ conn (network S).Adj := by rw [network_adj hv]; exact hc
-  rw [playerCost, distanceSum_infinite hp, add_top]
+  rw [agentCost, distanceSum_infinite hp, add_top]
 
 theorem totalCost_eq (hv : valid S) (hc : conn (graph S)) (hα : 0 ≤ α) :
     totalCost S α = ENNReal.ofReal (social S α) := by
   unfold totalCost social
   rw [ENNReal.ofReal_sum_of_nonneg (by intros; unfold cost sigma; positivity)]
-  exact sum_congr rfl fun u _ => playerCost_eq hv hc hα u
+  exact sum_congr rfl fun u _ => agentCost_eq hv hc hα u
 
 theorem totalCost_infinite (hv : valid S) (hc : ¬ conn (graph S)) (α : ℝ) :
     totalCost S α = ∞ := by
@@ -155,7 +155,7 @@ theorem totalCost_infinite (hv : valid S) (hc : ¬ conn (graph S)) (α : ℝ) :
     by_contra h
     exact hc (fun u _ => (h ⟨u⟩).elim)
   obtain ⟨u⟩ := hex
-  exact ENNReal.sum_eq_top.mpr ⟨u, mem_univ u, playerCost_infinite hv hc α u⟩
+  exact ENNReal.sum_eq_top.mpr ⟨u, mem_univ u, agentCost_infinite hv hc α u⟩
 
 omit [Fintype V] in
 theorem valid_update (hv : valid S) {u : V} {T : Finset V} (hT : u ∉ T) :
@@ -168,19 +168,19 @@ theorem valid_update (hv : valid S) {u : V} {T : Finset V} (hT : u ∉ T) :
 
 /-- Explicit equivalence with the real-cost connected-deviation formulation.
 The reverse implication also establishes connectivity of every strict
-equilibrium. At a disconnected outcome, every player's cost would be infinite. -/
+equilibrium. At a disconnected outcome, every agent's cost would be infinite. -/
 theorem strictNE_iff (hα : 0 ≤ α) :
     strictNE S α ↔ strictEquilibrium S α := by
   constructor
   · rintro ⟨hv, hc, hne⟩
     refine ⟨hv, ?_⟩
     intro u T hT hn
-    rw [playerCost_eq hv hc hα]
+    rw [agentCost_eq hv hc hα]
     by_cases hc' : conn (graph (Function.update S u T))
-    · rw [playerCost_eq (valid_update hv hT) hc' hα]
+    · rw [agentCost_eq (valid_update hv hT) hc' hα]
       exact (ENNReal.ofReal_lt_ofReal_iff_of_nonneg (by unfold cost sigma; positivity)).mpr
         (hne u T hT hn hc')
-    · rw [playerCost_infinite (valid_update hv hT) hc']
+    · rw [agentCost_infinite (valid_update hv hT) hc']
       exact ENNReal.ofReal_lt_top
   · rintro ⟨hv, hne⟩
     have hc : conn (graph S) := by
@@ -196,12 +196,12 @@ theorem strictNE_iff (hα : 0 ≤ α) :
         intro he
         exact hnotin (he ▸ mem_insert_self v (S u))
       have himp := hne u _ ht hneq
-      rw [playerCost_infinite hv (fun h => (h u v).elim huv)] at himp
+      rw [agentCost_infinite hv (fun h => (h u v).elim huv)] at himp
       exact (not_lt_of_ge le_top) himp
     refine ⟨hv, hc, ?_⟩
     intro u T hT hn hc'
     have h := hne u T hT hn
-    rw [playerCost_eq hv hc hα, playerCost_eq (valid_update hv hT) hc' hα] at h
+    rw [agentCost_eq hv hc hα, agentCost_eq (valid_update hv hT) hc' hα] at h
     exact (ENNReal.ofReal_lt_ofReal_iff'.mp h).1
 
 
@@ -273,7 +273,7 @@ def Witness (k n : ℕ) (lo hi r : ℝ) (d : ℕ) : Prop :=
 for disconnected outcomes. -/
 def equilibrium (S : V → Finset V) (α : ℝ) : Prop :=
   valid S ∧ ∀ u (T : Finset V), u ∉ T →
-    playerCost S α u ≤ playerCost (Function.update S u T) α u
+    agentCost S α u ≤ agentCost (Function.update S u T) α u
 
 /-- Minimization without a connectivity guard. -/
 def optimum (T : V → Finset V) (α : ℝ) : Prop :=
@@ -284,7 +284,7 @@ def PoA (n : ℕ) (α : ℝ) : ℝ≥0∞ :=
     Fintype.card W = n ∧ equilibrium S α ∧ optimum T α ∧
     x = totalCost S α / totalCost T α}
 
-/-- A single player can ensure connectivity by buying every possible link. -/
+/-- A single agent can ensure connectivity by buying every possible link. -/
 theorem buy_all_connected (S : V → Finset V) (u : V) :
     conn (graph (Function.update S u (univ.erase u))) := by
   let T := Function.update S u (univ.erase u)
@@ -309,9 +309,9 @@ theorem nash_iff (hα : 0 ≤ α) : nash S α ↔ equilibrium S α := by
     refine ⟨hv, ?_⟩
     intro u T hT
     by_cases hc' : conn (graph (Function.update S u T))
-    · rw [playerCost_eq hv hc hα, playerCost_eq (valid_update hv hT) hc' hα]
+    · rw [agentCost_eq hv hc hα, agentCost_eq (valid_update hv hT) hc' hα]
       exact ENNReal.ofReal_le_ofReal (hne u T hT hc')
-    · rw [playerCost_infinite (valid_update hv hT) hc']
+    · rw [agentCost_infinite (valid_update hv hT) hc']
       exact le_top
   · rintro ⟨hv, hne⟩
     have hc : conn (graph S) := by
@@ -322,13 +322,13 @@ theorem nash_iff (hα : 0 ≤ α) : nash S α ↔ equilibrium S α := by
       obtain ⟨u⟩ := hex
       have ht : u ∉ univ.erase u := notMem_erase _ _
       have hbad := hne u _ ht
-      rw [playerCost_infinite hv h, playerCost_eq (valid_update hv ht)
+      rw [agentCost_infinite hv h, agentCost_eq (valid_update hv ht)
         (buy_all_connected S u) hα] at hbad
       exact (not_le_of_gt ENNReal.ofReal_lt_top) hbad
     refine ⟨hv, hc, ?_⟩
     intro u T hT hc'
     have h := hne u T hT
-    rw [playerCost_eq hv hc hα, playerCost_eq (valid_update hv hT) hc' hα] at h
+    rw [agentCost_eq hv hc hα, agentCost_eq (valid_update hv hT) hc' hα] at h
     exact (ENNReal.ofReal_le_ofReal_iff (by unfold cost sigma; positivity)).mp h
 
 theorem optimal_iff (hα : 0 ≤ α) : optimal S α ↔ optimum S α := by

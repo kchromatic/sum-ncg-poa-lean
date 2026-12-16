@@ -170,7 +170,7 @@ theorem profileResult {S : V → Finset V} (hk : 2 ≤ k) (h : Estimates G k q)
   apply profileResult_of_strict hk h hd he
   intro α lo hi
   have hsave := savings_le hc hd h.large (2*k-1)
-  exact strictNE_of_payers hc hL h.diameter hd' hp h.private_lb hsave he hv ho
+  exact strictNE_of_buyers hc hL h.diameter hd' hp h.private_lb hsave he hv ho
     (by intro u z _ hz; rw [div_mul_eq_mul_div]; exact hpay u z hz) lo hi
 
 /-- The equilibrium profile for any relation meeting the geometric conditions.
@@ -182,7 +182,7 @@ theorem obtainProfile (hk : 2 ≤ k) (hq : 0 < q) (hg : Geometry R k q)
   have hs : ∀ x y, eraseLoops R x y → eraseLoops R y x :=
     fun x y hxy => ⟨hg.symm x y hxy.1, hxy.2.symm⟩
   have hk0 : 0 < k := by omega
-  obtain ⟨S, he, hv, ho, hp⟩ := payerProfile (eraseLoops R) (2*k) (3*(k:ℝ)^2/q)
+  obtain ⟨S, he, hv, ho, hp⟩ := buyerProfile (eraseLoops R) (2*k) (3*(k:ℝ)^2/q)
     ((((q+1)^k:ℕ):ℝ)^(2*k-1)) h.connected (fun _ hx => hx.2 rfl) hs
     (by positivity) h.sparse (estimate_size hk h).1 (by omega) (by positivity)
     (ball_for_game hk h.connected hd h.large) h.overlap

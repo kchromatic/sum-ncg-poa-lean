@@ -13,7 +13,7 @@ the inequality also has its usual meaning for a disconnected deviation.
 namespace NCG.Statement
 open scoped Classical ENNReal symmDiff
 
-/-- Theorems 1.1 and 1.4, the payer balance of Proposition 2.2, equation
+/-- Theorems 1.1 and 1.4, the balanced purchases of Proposition 2.2, equation
 (9), and Corollary 5.2. Natural number division rounds down. -/
 theorem joint (k q : ℕ) (hk : 2 ≤ k) (hprime : IsPrimePow q) (hq : 2^15*k^5 ≤ q) :
     let d := (q+1)^k

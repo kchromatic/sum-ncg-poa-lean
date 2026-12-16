@@ -1,0 +1,260 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[textwidth=161mm,textheight=243mm,centering,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,mathtools,amssymb,xcolor,booktabs,tabularx,fancyhdr}
+\usepackage[pdfauthor={},pdftitle={The Price of Anarchy of the Sum Network Creation Game Is Not Constant: Running time in Lean}]{hyperref}
+\definecolor{blue}{HTML}{153D61}
+\definecolor{green}{HTML}{006458}
+\definecolor{grey}{HTML}{496077}
+\definecolor{paper}{HTML}{EDF5F6}
+\hypersetup{colorlinks=true,urlcolor=green,linkcolor=green}
+\pagestyle{fancy}\fancyhf{}
+\lhead{\small\sffamily\color{grey}The sum network creation game}
+\rhead{\small\sffamily\color{grey}Running time in Lean\enspace / \enspace v5}
+\renewcommand{\headrulewidth}{0.3pt}
+\cfoot{\small\sffamily\color{grey}\thepage\quad/\quad4}
+\setlength{\parskip}{5pt}\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{1em}
+\newcommand{\titleline}[1]{{\LARGE\sffamily\bfseries\color{blue}#1\par}\vspace{3pt}}
+\newcommand{\sub}[1]{\par\vspace{3pt}{\large\sffamily\bfseries\color{green}#1\par}\nopagebreak}
+\newcommand{\key}[1]{\textbf{\color{blue}#1}}
+\newcommand{\lean}[1]{{\small\ttfamily\detokenize{#1}}}
+\newcommand{\boxnote}[1]{\par\begingroup\setlength{\fboxsep}{9pt}\colorbox{paper}{%
+\parbox{\dimexpr\linewidth-2\fboxsep\relax}{#1}}\par\endgroup}
+\newcommand{\cost}{\operatorname{cost}}
+\newcommand{\SC}{\operatorname{SC}}
+\newcommand{\OPT}{\operatorname{OPT}}
+\newcommand{\PoA}{\operatorname{PoA}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\F}{\mathbb F}
+\linespread{1.085}
+\begin{document}
+\titleline{How long does choosing the buyers take?}
+\emph{The Price of Anarchy of the Sum Network Creation Game Is Not Constant}\\
+\smallskip
+\textsf{Lean 4.32.2 \quad\textbar\quad Lemma 2.3 \quad\textbar\quad 16 December 2026}
+
+\boxnote{\key{What the time bound covers.} Starting with the graph, compute
+the distances and the diameter, decompose the edges, calculate the loads,
+choose a buyer for every edge and write the full purchase matrix.
+The declarations in this guide are in \lean{NCG.Time} unless indicated.}
+
+\sub{One program, two statements}
+Label the agents $0,\ldots,n-1$. Given the Boolean adjacency matrix $g$ of $G$,
+the fixed program \lean{buyer} returns a Boolean matrix $b$. An entry $b_{uv}=1$
+means that agent $u$ buys $uv$. Write $S_u=\{v:b_{uv}=1\}$.
+The evaluator also returns a count $t$ in the model on page 3. That count
+is for the analysis. It is never consulted by the algorithm.
+
+\key{Time.} There is a single $T\in\mathbb N[X]$, of degree at most $22$, such that
+for every $n$ and every Boolean $n\times n$ input, $t=T(n)$. For $n\ge1$ and
+$N=n^2$ input bits, the checked bound is
+\[
+  \boxed{\quad t\ \le\ 7\,678\,306\,039\,040\,n^{22}
+       \ =\ 7\,678\,306\,039\,040\,N^{11}.\quad}
+\]
+The bound holds even if $g$ is disconnected, asymmetric or has loops.
+The input dimension determines the layout. No distance table, diameter, field
+parameter, real price or geometric certificate is supplied.
+
+\key{Correctness.} On a connected simple graph of positive diameter $L$,
+the purchased edges agree entry by entry with the earlier executable
+\lean{NCG.Deterministic.assign} given $G$ and $L$. Under the hypotheses of
+Proposition 2.2, the output assigns one buyer to each edge, balances purchases
+up to rounding and passes the union test (6). It satisfies the margin (9) and
+is a strict equilibrium throughout $8P/d\le\alpha\le 5P/6$.
+
+\key{Hypotheses for this last claim.} Take a connected simple graph on $n\ge2$ vertices, $\Delta(G)\le d$, $d\ge40$,
+$\operatorname{diam}(G)\le L$, $L\ge2$, $P=d^{L-1}$, $\rho>0$ and $200\rho\ln n\le1$.
+Let $B_z$ contain the vertices at distance less than $L$ from $z$ and $A_{uv}$
+the distance-$L$ targets from $u$ forcing first step $uv$. Require
+$|A_{uv}|\ge15P/16$ for both orders of each edge and $|B_v\cap B_z|\le\rho P$ for $v\ne z$.
+
+\sub{Three places to check in \texttt{NCG/Time/Runtime.lean}}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+\key{Declaration} & \key{Question it answers}\\
+\midrule
+\lean{matrix_certificate} & Is the polynomial fixed before the input is chosen?
+Can the answer be stored in $n^2$ bits?\\
+\lean{execute_agrees} & Do the two algorithms agree, including tie choices,
+even without the private-target estimates?\\
+\lean{polynomial_buyers} & Are the running time, the purchases, the repair
+bound and strict equilibrium proved together?\\
+\bottomrule
+\end{tabularx}
+
+\smallskip
+The coefficient is deliberately generous. The theorem concerns the algorithm
+given $G$, as in Lemma 2.3. Generating $G$ from field parameters is a separate task.
+
+\newpage
+\titleline{Why the timed computation gives the same answer}
+The two implementations must choose the same buyers. In \lean{NCG.Deterministic.assign}
+the number of pieces depends on the graph. In the timed program each table
+has a predetermined shape. We must show that unused entries cannot influence
+a genuine decision. In particular, hiding a distance calculation or a search
+inside a single instruction would defeat the purpose of the running-time proof.
+
+\sub{1 \quad Recover the missing parameter}
+The distance matrix starts at zero. After $i$ synchronous passes the entry for
+$x,y$ equals $\min\{i,\dist_G(x,y)\}$. If $x=y$ or a neighbour of $x$ already
+has distance below $i$ from $y$, keep the entry. Otherwise increment it.
+After $n$ passes all distances on a connected graph are exact.
+Taking their maximum computes the diameter.
+
+In Proposition 2.2, $L$ is initially an upper bound. Since $n\ge2$ and the graph
+is connected, there is an edge. Its lower bound of $15P/16>0$ private targets
+forces some distance to equal $L$. Hence the program recovers exactly the
+parameter used in the paper. See \lean{distance_eval} and \lean{longest_eval}.
+
+\sub{2 \quad Find and store the same pieces}
+A search extends a path until a cycle closes or both ends are residual leaves.
+The proof of \lean{find_eval} matches the chosen vertices, path reversals and
+directions of the original search. Removing the selected edges affects both
+directions in the residual graph. The algorithm reserves $n^2$ slots. If $m$
+pieces are actually used, \lean{pieces_eval} proves that the first $m$ matrices
+agree with the original decomposition and every subsequent matrix is zero.
+
+\sub{3 \quad Preserve the integer comparison}
+For each ordered nonedge $c=(u,z)$ with $u\ne z$, a piece has two possible
+loads $a_c,b_c$. Each counts how many private targets the indicated purchases
+place in $B_z$. Let $\mu$ be the maximum overlap of two distinct balls.
+The program computes these numbers from the matrices. It stores a numerator
+$p_c$, initially one on such constraints and zero elsewhere.
+The forward direction wins precisely when
+\[
+       \sum_c p_c(10\mu+a_c-b_c)
+                   \ \le\ (10\mu)\sum_c p_c .
+\]
+This includes ties. The reverse direction interchanges $a_c,b_c$.
+The bounds $0\le a_c,b_c\le\mu\le n$ justify the arithmetic on live entries.
+There is no division, even at $\mu=0$. Each iteration rebuilds the decision array, changing at most its own bit. Later padding cannot overwrite an earlier choice.
+
+For a fixed $u$, the sets $A_{uv}$ over its neighbours are disjoint.
+Consequently the sum of the selected loads for $(u,z)$ equals
+$\bigl|(\bigcup_{v\in S_u} A_{uv})\cap B_z\bigr|$. The earlier potential proof
+bounds the sum by $5P/8$. The equality of the purchases transfers this bound
+to the timed output, even for deviations replacing many links at once.
+
+\boxnote{\key{Putting it together.} \lean{orientBits_eval} matches all live decisions.
+\lean{decode_collect} uses the zero suffix to prove equality of the final rows.
+\lean{withLength_agrees} first proves the result with a supplied $L>0$.
+\lean{buyer_agrees} then removes that extra input. The original counter counts
+tentative potential entries. Only the purchase sets are equated.}
+\newpage
+\titleline{What counts as one unit of work?}
+The model is a deterministic machine with finite records, fixed-length arrays
+and bounded integers. It has a finite list of instruction forms. A program
+cannot call an arbitrary Lean function. The two iteration lengths are $n$ and
+$n^2$. The syntax of \lean{buyer} is independent of $n$.
+
+\sub{Storage and the cost convention}
+Let $w=(n+3)^5+1$ and $H=2^{w-1}$. A bit occupies one position and a number
+occupies $w$. Record widths add, and an array of $m$ elements of width $b$
+occupies $mb$ bits. Let $|\Gamma|,|a|$ be the widths of the input record and
+result of an instruction. Its basic charge is
+\[
+           F_n(\Gamma,a)=64\bigl(w+|\Gamma|+|a|+1\bigr)^2 .
+\]
+The charge covers moving records and the local operation. The model charges
+separately for producing the operands. For example, a projection's child has
+already paid to deliver the entire record, including the discarded component.
+
+\key{Why wide enough?} Arithmetic saturates at $H$ and subtraction stops
+at zero. Every stored number, including the sentinel for a failed search, fits.
+Before clipping, products and all partial sums fit in $2w$ bits.
+For a live numerator after $j$ pieces the stronger invariant is
+$p_c\le(11(n+1))^j$. The bound $(11(n+1))^{n^2+2}\le H$ provides room for the
+totals and scaled comparisons. The proof of agreement checks the clipping
+where it matters for the returned purchases.
+
+\sub{Checks below the instruction level}
+\renewcommand{\arraystretch}{1.16}
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+\key{Operation}&\key{What Lean verifies}\\
+\midrule
+Binary addition & Five two-input gates per bit, with the carry retained.\\
+Multiplication & $w$ rows, each with $w$ masking gates and $2w$ full adders.
+The result is the exact product and the charge is $11w^2$.\\
+Lookup & A full scan of $m$ entries of $b$ bits returns the desired packet or
+zero, with inner charge $m(7w+5b)$. No constant-time indexing assumption is needed.\\
+Reductions & The sum, maximum, Boolean tests and first successful index each
+read exactly $m$ cells, including when a match occurs early.\\
+\bottomrule
+\end{tabularx}
+
+\smallskip
+For example, the scan counter advances with $5w$ gates and tests equality
+with $2w$ gates. Each bit of an entry costs a read, an AND, an OR, a
+read of the accumulator and a write. This gives the $7w+5b$ per visit above.
+As $m\le n^2\le w$ for the two iteration spans, this linear scan fits the
+quadratic fee even when the scanned array comes from a large subprogram.
+
+\lean{fee_covers} verifies that copying, the scan allowance, scalar work and
+multiplication fit \emph{together} within $F_n$. The gate counts use fixed
+wiring and unit cost per binary gate or bit transfer. Lean verifies the
+implementations and visit counts in the table. The model prices other scalar
+operations, control and record transfers directly. This proves a running-time
+bound on the stated machine. It makes no prediction about CPU time or the
+performance of Lean's compiler.
+
+\newpage
+\titleline{How the polynomial follows}
+\key{First prove a general theorem about programs.} The evaluator
+\lean{Term.execute} returns a value and a charge. Its independent mathematical
+specification \lean{Term.eval} only returns the value. Lean proves, for each
+program $p$, input $x$ and size $n$,
+\[
+   \operatorname{execute}(p,n,x)
+         =\bigl(\operatorname{eval}(p,n,x),\, C_p(n)\bigr).
+\]
+Here $C_p$ is computed from the syntax by \lean{Term.bill}. An array sweep
+stores the body results once. A loop carries the completed state into its next
+iteration. Conditionals pay for the test and both branches, even when one
+answer will be discarded.
+
+\sub{The two recurrences that matter}
+For a sweep of length $m\in\{n,n^2\}$ with body $b$, and a loop with
+initializer $i$ and step $s$, the respective charges are
+\[
+    F + m(F+C_b),\qquad F+C_i+m(F+C_s).
+\]
+In each formula $F$ uses the record widths of the instruction in question. The execution
+proof uses the actual visit counts of the scans and induction on the loop.
+Every other constructor adds its charge and those of its children.
+In particular, reusing a piece of syntax twice incurs its cost twice.
+Only an explicitly stored intermediate result can be read back without
+recomputing it.
+
+Replacing $n$ by $X$ in all widths and recurrences produces a polynomial
+$T_p\in\mathbb N[X]$. Lean checks $C_p(n)=T_p(n)$ and bounds the degree by
+a structural recursion. For the one fixed program \lean{buyer}, the kernel
+checks the degree bound $22$ and $C_p(1)=7\,678\,306\,039\,040$. For $n\ge1$,
+nonnegative coefficients imply
+\[
+        T_p(n)=\sum_{j=0}^{22} t_j n^j
+        \ \le\ n^{22}\sum_{j=0}^{22} t_j
+        \ =\ n^{22}T_p(1).
+\]
+This is the entire source of the large coefficient. No extrapolation from
+test graphs enters the proof.
+
+\sub{Reproducing the verification}
+From the source directory, run \lean{lake build NCG.Time.Runtime} for the
+running-time theorem, or \lean{bash verify.sh --fresh} for both local trees,
+the axiom and dependency audit, executable checks and kernel replay including
+the import closure. The archive includes the logs under \lean{checks/}.
+
+\boxnote{\key{Connection to Lemma 2.3.}
+The timed program and the assignment in the equilibrium proof produce
+the same purchase matrix. Thus the time bound applies to the very choice of
+buyers for which the deviation bound is proved. The input is the graph,
+so the cost of constructing the flag graph is outside this theorem.}
+
+\smallskip
+\small The main proof guide is \lean{docs/SUM_Lean_Verification_v5.pdf}.\\
+For the manuscript's verification paragraph, see \lean{docs/FormalVerification_v5.tex}.
+\end{document}

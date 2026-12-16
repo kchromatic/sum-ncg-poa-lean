@@ -46,7 +46,7 @@ end = "\nend NCG.Statement\n"
 cases = [
     (joint, "deviation coefficient", "α / 20", "α / 19"),
     (joint, "symmetric difference", "A ∆ S u", "A ∪ S u"),
-    (joint, "single ownership", "v ∈ S u → u ∉ S v", "v ∈ S u → u ∈ S v"),
+    (joint, "one buyer per edge", "v ∈ S u → u ∉ S v", "v ∈ S u → u ∈ S v"),
     (joint, "half-degree balance", "2*(S u).card+1", "2*(S u).card+2"),
     (geometry, "complementary rank", "v.1 r.rev", "v.1 r"),
     (geometry, "walk length", "steps R (2*k-1)", "steps R (2*k)"),

@@ -39,7 +39,7 @@ theorem ball_size_sharp (hc : conn G) (hdeg : ∀ x, (nbr G x).card ≤ d)
         _ = _ := by rw [pow_succ]; field_simp; ring
 
 /-- The nonempty-private-target condition ensures the diameter is attained.
-Connectivity and the presence of two distinct players give at least one edge. -/
+Connectivity and the presence of two distinct agents give at least one edge. -/
 theorem diameter_from_private (hc : conn G) (hn : 2 ≤ Fintype.card V)
     {P : ℝ} (hP : 0 < P)
     (hpr : ∀ u v, G u v → 15 / 16 * P ≤ ((priv G L u v).card : ℝ)) :
@@ -65,8 +65,8 @@ private theorem overlap_fraction {n : ℕ} {ρ : ℝ} (hn : 2 ≤ n) (hp : 0 < �
   linarith only [mul_le_mul_of_nonneg_left hlog hp.le, hr]
 
 
-/-- Proposition 2.2, including the same payers for the entire price
-interval and the social cost estimate for all ownership assignments. -/
+/-- Proposition 2.2, including the same buyers for the entire price
+interval and the social cost estimate for all assignments of buyers. -/
 theorem sufficient (G : V → V → Prop) (L d : ℕ) (ρ : ℝ)
     (hn : 2 ≤ Fintype.card V) (hc : conn G)
     (hirr : ∀ u, ¬ G u u) (hsym : ∀ u v, G u v → G v u)
@@ -96,10 +96,10 @@ theorem sufficient (G : V → V → Prop) (L d : ℕ) (ρ : ℝ)
     intro v z hne
     exact (hO v z hne).trans (mul_le_mul_of_nonneg_right (overlap_fraction hn hp hr) hP.le)
   · obtain ⟨S, he, hv, hu, hpay⟩ :=
-      payerProfile G L ρ P hc hirr hsym hp hr hn hL' hP hB hO
+      buyerProfile G L ρ P hc hirr hsym hp hr hn hL' hP hB hO
     refine ⟨S, he, hv, hu, ?_⟩
     intro α lo hi
-    refine strictNE_of_payers hc hL' hdiam hd' hP hpr hs he hv hu ?_ lo hi
+    refine strictNE_of_buyers hc hL' hdiam hd' hP hpr hs he hv hu ?_ lo hi
     intro u z _ hno
     simpa only [div_mul_eq_mul_div] using hpay u z hno
   · intro S he α hα

@@ -1,7 +1,7 @@
 import NCG.Deterministic
 
 /-!
-# Computing the payer assignment from finite graph data
+# Computing the buyer assignment from finite graph data
 
 With decidable adjacency and equality, a matrix of distances and a table
 of orientable pieces, `computeProfile` implements the steps following
@@ -163,7 +163,7 @@ theorem counted_eq (μ j : ℕ) (a : Fin j → C → Bool → ℕ) (w : C → �
 
 end Cached
 
-/-- Cached computation of all the payers at once, with an update count.
+/-- Cached computation of all the buyers at once, with an update count.
 This function uses only finite data, exact comparisons and arithmetic. -/
 def run (G : V → V → Prop) [DecidableRel G] (D : V → V → ℕ)
     (L : ℕ) (E : Fin m → V → Bool → Finset V) : (V → Finset V) × ℕ :=

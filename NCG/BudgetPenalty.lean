@@ -17,7 +17,7 @@ namespace Budget.Penalty
 
 variable {V : Type} [Fintype V]
 
-/-- Every unreachable player contributes M, all other distances count hops. -/
+/-- Every unreachable agent contributes M, all other distances count hops. -/
 def length (M : ℝ) (S : V → Finset V) (x y : V) : ℝ :=
   if ∃ m, steps (graph S) m x y then (dist (graph S) x y : ℝ) else M
 

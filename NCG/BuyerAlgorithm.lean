@@ -1,10 +1,10 @@
-import NCG.PayerTable
+import NCG.BuyerTable
 import NCG.DistanceTable
 import NCG.PieceTable
 import NCG.FindPiece
 
 /-!
-# An executable payer assignment, starting with the graph alone
+# An executable buyer assignment, starting with the graph alone
 
 Give the vertices any linear order. No proof, distance oracle, decomposition
 or random seed is part of the input. The output contains a purchase set

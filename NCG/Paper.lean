@@ -46,7 +46,7 @@ namespace Paper
 open MathlibGame
 
 /-- Theorems 1.1 and 1.4 jointly. Open the definition of MathlibGame.Witness
-for the exact quantifiers on players, deviations, prices and comparison profiles. -/
+for the exact quantifiers on agents, deviations, prices and comparison profiles. -/
 theorem finite (k q : ℕ) (hk : 2 ≤ k) (hprime : IsPrimePow q) (hq : 2^15*k^5 ≤ q) :
     let d := (q+1)^k
     let P := d^(2*k-1)

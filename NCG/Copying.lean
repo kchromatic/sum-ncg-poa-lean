@@ -3,11 +3,11 @@ import NCG.Counts
 import NCG.PoA
 
 /-!
-# An ownership assignment that fails at every price
+# An assignment of buyers that fails at every price
 
 We find an equal-degree diametral pair in each folded network. The endpoint
 with the larger distance sum can profitably copy the other's neighbourhood
-when it owns all its original incident edges. No change of price affects
+when it buys all its original incident edges. No change of price affects
 the comparison, because the number of bought links stays fixed.
 -/
 
@@ -152,8 +152,8 @@ private theorem shorter (hc : conn G) (hs : ∀ a b, G a b → G b a)
     simp only [sum_add_distrib, sum_ite_eq', mem_univ, if_true] at hh
     exact hh
 
-/-- Make u the owner of all incident edges. Use an arbitrary total order
-to settle the remaining ownership decisions. -/
+/-- Make u the buyer of all incident edges. Use an arbitrary total order
+to choose the buyers of the remaining edges. -/
 private theorem assign (hc : conn G) (hs : ∀ a b, G a b → G b a) (hir : ∀ a, ¬G a a)
     (hL : 2 < dist G w u) (hfar : ∀ y, dist G w y ≤ dist G w u)
     (heq : (nbr G u).card = (nbr G w).card) (hcomp : sigma G w ≤ sigma G u) :
@@ -254,7 +254,7 @@ private theorem large (hk : 2 ≤ k) (he : Estimates (eraseLoops R) k q) :
 
 end Copy
 
-/-- On each network in our theorem there is also a choice of unique payers
+/-- On each network in our theorem there is also a choice of unique buyers
 for which the network fails to be an equilibrium, independently of price. -/
 theorem copying_gain {V : Type} [Fintype V] {R : V → V → Prop} {k q : ℕ}
     (hk : 2 ≤ k) (hg : Geometry R k q) (he : Estimates (eraseLoops R) k q) :
@@ -295,7 +295,7 @@ theorem copying_gain {V : Type} [Fintype V] {R : V → V → Prop} {k q : ℕ}
       (fun z ↦ (he.diameter y z).trans hxd.ge) heq h
     exact ⟨S,hg,hv,ho,a,b,hxd,ha,hb,hc,hd,by rwa [hxd] at hgain⟩
 
-/-- These payers fail even the weak Nash condition at every price. -/
+/-- These buyers fail even the weak Nash condition at every price. -/
 theorem copying_no_nash {V : Type} [Fintype V] {R : V → V → Prop} {k q : ℕ}
     (hk : 2 ≤ k) (hg : Geometry R k q) (he : Estimates (eraseLoops R) k q) :
     ∃ S : V → Finset V, graph S = eraseLoops R ∧ valid S ∧

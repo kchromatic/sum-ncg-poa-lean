@@ -8,12 +8,12 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
 /-!
-# Optimum and strictness of the centrally owned star
+# Optimum and strictness of the star in which the centre buys every edge
 
 All bounds concern connected networks. The distance between distinct
-players is at least two unless one of them buys the link. For connectivity,
+agents is at least two unless one of them buys the link. For connectivity,
 choose a first step toward a common root for every nonroot vertex. These
-steps charge distinct purchases, even if some links have two payers.
+steps charge distinct purchases, even if some links have two buyers.
 -/
 
 namespace NCG
@@ -265,7 +265,7 @@ private theorem leaf_gains {u c : V} (hu : u ≠ c) (T : Finset V)
     rw [add_zero]
     exact_mod_cast two_of_nonadjacent hc hv hna
 
-/-- The centrally owned star is a strict Nash equilibrium even for α > 1. -/
+/-- The star in which the centre buys every edge is a strict Nash equilibrium for α > 1. -/
 theorem centerStar_strict (c : V) {α : ℝ} (ha : 1 < α) : strictNE (centerStar c) α := by
   refine ⟨centerStar_valid c, centerStar_conn c, ?_⟩
   intro u T ht hdiff hc

@@ -33,7 +33,7 @@ def cost (S : V → Finset V) (α : ℝ) (u : V) : ℝ≥0∞ :=
 
 def social (S : V → Finset V) (α : ℝ) : ℝ≥0∞ := ∑ u, cost S α u
 
-/-- All valid profiles on all labellings of n players. Weak Nash is used in
+/-- All valid profiles on all labellings of n agents. Weak Nash is used in
 the numerator. The denominator is an actual minimum. -/
 def priceOfAnarchy (n : ℕ) (α : ℝ) : ℝ≥0∞ :=
   sSup {x | ∃ (W : Type) (_ : Fintype W) (S T : W → Finset W),

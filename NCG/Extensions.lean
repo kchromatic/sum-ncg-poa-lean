@@ -22,7 +22,7 @@ private theorem degree_nearly_regular {V : Type} [Fintype V] {k q : ℕ}
 
 /-- The equilibrium in the original game may be made balanced. In the
 prescribed-budget game the same profile then witnesses the lower bound.
-A different ownership of this same undirected graph is never Nash. -/
+Another assignment of buyers on the same graph fails to be Nash at every price. -/
 theorem Paper.extensions (k q : ℕ) (hk : 2 ≤ k) (hprime : IsPrimePow q) (hq : 2^15*k^5 ≤ q) :
     let d := (q+1)^k
     ∃ (V : Type) (_ : Fintype V) (S : V → Finset V),
@@ -41,7 +41,7 @@ theorem Paper.extensions (k q : ℕ) (hk : 2 ≤ k) (hprime : IsPrimePow q) (hq 
     fun x y hxy => ⟨hg.symm x y hxy.1, hxy.2.symm⟩
   have hk0 : 0 < k := by omega
   have hq0 : 0 < q := lt_of_lt_of_le (by positivity) hq
-  obtain ⟨S, he, hv, ho, hb, hp⟩ := balancedPayerProfile (eraseLoops R) (2*k) (3*(k:ℝ)^2/q)
+  obtain ⟨S, he, hv, ho, hb, hp⟩ := balancedBuyerProfile (eraseLoops R) (2*k) (3*(k:ℝ)^2/q)
     ((d:ℝ)^(2*k-1)) h.connected (fun _ hx' => hx'.2 rfl) hs
     (by positivity) h.sparse (estimate_size hk h).1 (by omega) (by positivity)
     (ball_for_game hk h.connected hd h.large) h.overlap

@@ -1,4 +1,4 @@
-import NCG.Payers
+import NCG.Buyers
 import NCG.Defs
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
@@ -12,7 +12,7 @@ import Mathlib.Tactic.Positivity
 # Unilateral deviations in the SUM game
 
 The accounting argument is stated for arbitrary changes to the edges incident
-to one vertex. This also covers ownership-free swaps (including deletions).
+to one vertex. This also covers swaps in the game without buyers (including deletions).
 The set of new neighbours excludes duplicate purchases, but we retain their
 full contribution in the separate purchase count.
 -/
@@ -115,7 +115,7 @@ private theorem purchase_counts {S T A : Finset V}
 
 /-- Intersections with potential replacement balls only need to be bounded
 for the whole set of edges that could be dropped, never for individual deviations. -/
-private theorem payer_transfer {D S B : Finset V} {f : V → Finset V} {c : ℝ}
+private theorem buyer_transfer {D S B : Finset V} {f : V → Finset V} {c : ℝ}
     (hsub : D ⊆ S)
     (hpay : ∑ v ∈ S, ((f v ∩ B).card : ℝ) ≤ c) :
     ((D.biUnion f ∩ B).card : ℝ) ≤ c := by
@@ -133,9 +133,9 @@ private theorem payer_transfer {D S B : Finset V} {f : V → Finset V} {c : ℝ}
 
 variable {G H : V → V → Prop} {u x : V} {L : ℕ} {d P : ℝ}
 
-/-- If an edge of the altered graph between vertices other than the player
-is still an old edge, any walk shorter than the new distance from the player
-to its endpoint consists entirely of old edges. A visit to the player would
+/-- If an edge of the altered graph between vertices other than the agent
+is still an old edge, any walk shorter than the new distance from the agent
+to its endpoint consists entirely of old edges. A visit to the agent would
 leave a shorter walk to the endpoint. -/
 private theorem short_suffix
     (hsame : ∀ a b, a ≠ u → b ≠ u → H a b → G a b)
@@ -261,7 +261,7 @@ theorem incident_change_account
 /-- Proposition 2.2, strict Nash part. One profile serves the whole
 closed price interval. The tests include arbitrary replacements, including
 an empty set, buying an already-present edge and combinations thereof. -/
-theorem strictNE_of_payers {S : V → Finset V} {α : ℝ}
+theorem strictNE_of_buyers {S : V → Finset V} {α : ℝ}
     (hc : conn G) (hL : 0 < L) (hdiam : ∀ a b, dist G a b ≤ L)
     (hd : 40 ≤ d) (hP : 0 < P)
     (hpr : ∀ a b, G a b → 15 / 16 * P ≤ ((priv G L a b).card : ℝ))
@@ -302,7 +302,7 @@ theorem strictNE_of_payers {S : V → Finset V} {α : ℝ}
       ((D.biUnion (priv G L u) ∩ ball G L z).card : ℝ) ≤ 5 / 8 * P := by
     obtain ⟨hzt, hno⟩ := mem_filter.mp hz
     have hne : u ≠ z := fun h => hT (h.symm ▸ hzt)
-    exact payer_transfer sdiff_subset (hpay u z hne hno)
+    exact buyer_transfer sdiff_subset (hpay u z hne hno)
   have hsub : A ⊆ T \ S u := by
     intro z hz
     obtain ⟨hzt, hno⟩ := mem_filter.mp hz
@@ -319,7 +319,7 @@ theorem strictNE_of_payers {S : V → Finset V} {α : ℝ}
 
 /-- Proposition 2.2, strict swap part. If one edge is dropped, then its
 private set lies in its endpoint's ball. Hence the ordinary two-ball
-overlap estimate suffices, without any condition on ownership. -/
+overlap estimate suffices, regardless of which endpoints buy the edges. -/
 theorem strictSwap_of_overlap
     (hc : conn G) (hL : 0 < L) (hdiam : ∀ a b, dist G a b ≤ L)
     (hd : 40 ≤ d) (hP : 0 < P)

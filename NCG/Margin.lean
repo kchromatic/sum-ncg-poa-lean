@@ -1,13 +1,13 @@
 import NCG.DeviationsSuff
 import NCG.DeviationsBridge
-import NCG.PayerAlgorithm
+import NCG.BuyerAlgorithm
 import Mathlib.Data.Finset.SymmDiff
 
 /-!
 # Quantitative deviation bound
 
 We use the shortest-path accounting lemma for arbitrary changes of incident
-edges. Only the player who deviates has to pass the repair test. New
+edges. Only the agent who deviates has to pass the repair test. New
 purchases include duplicates, which cost money but create no new routes.
 The last step counts a fraction of a hop per unrepaired private target.
 -/
@@ -50,8 +50,8 @@ theorem fractional_credit {t s a Δ P d α p : ℝ}
 variable {V : Type} [Fintype V] {G : V → V → Prop} {L d : ℕ}
     {S : V → Finset V} {u : V} {T : Finset V} {α p : ℝ}
 
-/-- The repair test at a single player. The intersection counts the union
-of private targets over *all* purchases by this player. -/
+/-- The repair test at a single agent. The intersection counts the union
+of private targets over *all* purchases by this agent. -/
 def RepairTest (G : V → V → Prop) (L d : ℕ) (S : V → Finset V) (u : V) : Prop :=
   ∀ z, u ≠ z → ¬G u z →
     (((S u).biUnion (priv G L u) ∩ ball G L z).card : ℝ) ≤ 5 / 8 * (d : ℝ)^(L-1)
@@ -59,7 +59,7 @@ def RepairTest (G : V → V → Prop) (L d : ℕ) (S : V → Finset V) (u : V) :
 /-- The general price inequality for every connected replacement. The
 cardinality of `T \ S u` includes purchases of links already paid for by
 the opposite endpoint. -/
-theorem prices_of_payers
+theorem prices_of_buyers
     (hc : conn G) (hL : 0 < L) (hdiam : ∀ a b, dist G a b ≤ L)
     (hdeg : ∀ x, (nbr G x).card ≤ d) (hd : 40 ≤ d)
     (hpr : ∀ a b, G a b → 15 / 16 * (d : ℝ)^(L-1) ≤ ((priv G L a b).card : ℝ))
@@ -148,7 +148,7 @@ theorem margin_connected
     α / 20 * ((T ∆ S u).card : ℝ) ≤ cost (Function.update S u T) α u - cost S α u := by
   have hα : 0 ≤ α := le_trans (by positivity) lo
   have hcap : 21 / 20 * α ≤ 15 / 16 * (d : ℝ)^(L-1) := by linarith only [hα, hi]
-  have h := prices_of_payers hc hL hdiam hdeg hd hpr he hv huniq hpay lo
+  have h := prices_of_buyers hc hL hdiam hdeg hd hpr he hv huniq hpay lo
     (by positivity) hcap hT hc'
   have hdis : Disjoint (T \ S u) (S u \ T) :=
     disjoint_left.mpr fun _ hx hy => (mem_sdiff.mp hx).2 (mem_sdiff.mp hy).1
@@ -157,7 +157,7 @@ theorem margin_connected
 
 /-- Equation (9) with Mathlib extended distances. The inequality includes
 unchanged purchases, duplicate purchases, and disconnected replacements. -/
-theorem margin_of_payers
+theorem margin_of_buyers
     (hc : conn G) (hL : 0 < L) (hdiam : ∀ a b, dist G a b ≤ L)
     (hdeg : ∀ x, (nbr G x).card ≤ d) (hd : 40 ≤ d)
     (hpr : ∀ a b, G a b → 15 / 16 * (d : ℝ)^(L-1) ≤ ((priv G L a b).card : ℝ))
@@ -165,28 +165,28 @@ theorem margin_of_payers
     (hpay : RepairTest G L d S u)
     (lo : 8 * (d : ℝ)^(L-1) / d ≤ α) (hi : α ≤ 5 / 6 * (d : ℝ)^(L-1))
     (hT : u ∉ T) :
-    MathlibGame.playerCost S α u + ENNReal.ofReal (α / 20 * ((T ∆ S u).card : ℝ)) ≤
-      MathlibGame.playerCost (Function.update S u T) α u := by
+    MathlibGame.agentCost S α u + ENNReal.ofReal (α / 20 * ((T ∆ S u).card : ℝ)) ≤
+      MathlibGame.agentCost (Function.update S u T) α u := by
   have hα : 0 ≤ α := le_trans (by positivity) lo
   have hvalid := MathlibGame.valid_update hv hT
   by_cases hc' : conn (graph (Function.update S u T))
   · have hh := margin_connected hc hL hdiam hdeg hd hpr he hv huniq hpay lo hi hT hc'
     have hnonneg : 0 ≤ cost S α u := by unfold cost sigma; positivity
-    rw [MathlibGame.playerCost_eq hv (he.symm ▸ hc) hα,
-        MathlibGame.playerCost_eq hvalid hc' hα,
+    rw [MathlibGame.agentCost_eq hv (he.symm ▸ hc) hα,
+        MathlibGame.agentCost_eq hvalid hc' hα,
         ← ENNReal.ofReal_add hnonneg (by positivity)]
     exact ENNReal.ofReal_le_ofReal (by linarith only [hh])
-  · rw [MathlibGame.playerCost_infinite hvalid hc']
+  · rw [MathlibGame.agentCost_infinite hvalid hc']
     exact le_top
 
-/-- All prices in the closed interval, all players, and all legal purchases. -/
+/-- All prices in the closed interval, all agents, and all legal purchases. -/
 def UniformMargin (S : V → Finset V) (L d : ℕ) : Prop :=
   let P := (d : ℝ)^(L-1)
   ∀ α : ℝ, 8 * P / d ≤ α → α ≤ 5 / 6 * P → ∀ u (T : Finset V), u ∉ T →
-    MathlibGame.playerCost S α u + ENNReal.ofReal (α / 20 * ((T ∆ S u).card : ℝ)) ≤
-      MathlibGame.playerCost (Function.update S u T) α u
+    MathlibGame.agentCost S α u + ENNReal.ofReal (α / 20 * ((T ∆ S u).card : ℝ)) ≤
+      MathlibGame.agentCost (Function.update S u T) α u
 
-/-- The sum used in choosing the payers is exactly the union count because
+/-- The sum used in choosing the buyers is exactly the union count because
 private rows for distinct first steps are disjoint. -/
 theorem repairTest_of_sum (hc : conn G) (hL : 0 < L)
     (hpay : ∀ z, ¬G u z →
@@ -198,7 +198,7 @@ theorem repairTest_of_sum (hc : conn G) (hL : 0 < L)
   rw [biUnion_inter, card_biUnion hdis, Nat.cast_sum, div_mul_eq_mul_div]
   exact hpay z hno
 
-theorem uniformMargin_of_payers
+theorem uniformMargin_of_buyers
     (hc : conn G) (hL : 0 < L) (hdiam : ∀ a b, dist G a b ≤ L)
     (hdeg : ∀ x, (nbr G x).card ≤ d) (hd : 40 ≤ d)
     (hpr : ∀ a b, G a b → 15 / 16 * (d : ℝ)^(L-1) ≤ ((priv G L a b).card : ℝ))
@@ -207,10 +207,10 @@ theorem uniformMargin_of_payers
       (∑ v ∈ S u, ((priv G L u v ∩ ball G L z).card : ℝ)) ≤ 5 * (d : ℝ)^(L-1) / 8) :
     UniformMargin S L d := by
   intro α lo hi u T hT
-  exact margin_of_payers hc hL hdiam hdeg hd hpr he hv huniq
+  exact margin_of_buyers hc hL hdiam hdeg hd hpr he hv huniq
     (repairTest_of_sum hc hL (hpay u)) lo hi hT
 
-/-- The output of a balanced payer assignment, before prices are chosen. -/
+/-- The output of a balanced buyer assignment, before prices are chosen. -/
 def BalancedTest (G : V → V → Prop) (L d : ℕ) (S : V → Finset V) : Prop :=
   graph S = G ∧ valid S ∧ (∀ u v, v ∈ S u → u ∉ S v) ∧
   (∀ u, (nbr G u).card ≤ 2*(S u).card+1 ∧ 2*(S u).card ≤ (nbr G u).card+1) ∧
@@ -231,12 +231,12 @@ theorem UniformMargin.strictNE (h : UniformMargin S L d)
   have hgain : 0 < α / 20 * ((T ∆ S u).card : ℝ) := by positivity
   have hnonneg : 0 ≤ cost S α u := by unfold cost sigma; positivity
   have hnonneg' : 0 ≤ cost (Function.update S u T) α u := by unfold cost sigma; positivity
-  rw [MathlibGame.playerCost_eq hv hc hα.le,
-    MathlibGame.playerCost_eq (MathlibGame.valid_update hv hT) hc' hα.le,
+  rw [MathlibGame.agentCost_eq hv hc hα.le,
+    MathlibGame.agentCost_eq (MathlibGame.valid_update hv hT) hc' hα.le,
     ← ENNReal.ofReal_add hnonneg hgain.le, ENNReal.ofReal_le_ofReal_iff hnonneg'] at hcst
   exact lt_of_lt_of_le (lt_add_of_pos_right _ hgain) hcst
 
-/-- The sufficient conditions with a specified choice of balanced payers.
+/-- The sufficient conditions with a specified choice of balanced buyers.
 This formulation accepts any procedure that supplies the test and balance. -/
 theorem sufficientWithMargin_of_balanced
     (hn : 2 ≤ Fintype.card V) (hc : conn G)
@@ -258,7 +258,7 @@ theorem sufficientWithMargin_of_balanced
   have hP : 0 < P := by unfold P; positivity
   have hL' : 0 < L := by omega
   obtain ⟨he,hv,ho,_,hp⟩ := hb
-  have hm := uniformMargin_of_payers hc hL' hdiam hdeg hd hpr he hv ho hp
+  have hm := uniformMargin_of_buyers hc hL' hdiam hdeg hd hpr he hv ho hp
   refine ⟨⟨hdiam, diameter_from_private hc hn hP hpr⟩, ?_, hm, ?_, ?_⟩
   · exact strictSwap_of_overlap hc hL' hdiam (by exact_mod_cast hd : (40 : ℝ) ≤ d)
       hP hpr (savings_le hc hdeg hd (L-1)) hO

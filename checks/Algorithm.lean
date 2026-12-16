@@ -1,4 +1,4 @@
-import NCG.PayerAlgorithm
+import NCG.BuyerAlgorithm
 
 /-!
 Run the implementation on every simple graph on four labelled vertices.

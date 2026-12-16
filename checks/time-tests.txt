@@ -1,0 +1,8 @@
+Original matrix, running time, purchase equality and multiplier interfaces compiled.
+Rejected changed statement with type mismatch -- matrix size
+Rejected changed statement with type mismatch -- coefficient
+Rejected changed statement with type mismatch -- exponent in bits
+Rejected changed statement with type mismatch -- exact charge
+Rejected changed statement with type mismatch -- buyer direction
+Rejected changed statement with type mismatch -- gate count
+All 6 time interface tests passed.

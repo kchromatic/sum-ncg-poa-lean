@@ -40,7 +40,7 @@ lemmas, definitions and compiler-generated declarations. -/
 #print axioms NCG.MathlibGame.poa_eq
 #print axioms NCG.PoA_attained
 #print axioms NCG.copying_gain
-#print axioms NCG.balancedPayerProfile
+#print axioms NCG.balancedBuyerProfile
 
 -- Added for the revised manuscript.
 #print axioms NCG.Statement.joint
@@ -62,9 +62,9 @@ lemmas, definitions and compiler-generated declarations. -/
 #print axioms NCG.Fold.card_forcedRanks
 #print axioms NCG.Fold.card_exclusive
 #print axioms NCG.sufficientWithMargin
-#print axioms NCG.prices_of_payers
-#print axioms NCG.margin_of_payers
-#print axioms NCG.uniformMargin_of_payers
+#print axioms NCG.prices_of_buyers
+#print axioms NCG.margin_of_buyers
+#print axioms NCG.uniformMargin_of_buyers
 #print axioms NCG.Deterministic.assign_spec
 #print axioms NCG.Deterministic.distanceTable_eq
 #print axioms NCG.Deterministic.buildDistanceTable_size
@@ -74,6 +74,42 @@ lemmas, definitions and compiler-generated declarations. -/
 #print axioms NCG.Deterministic.total_bits
 #print axioms NCG.Deterministic.orient_load
 #print axioms NCG.Deterministic.run_updates
+
+-- Running time of the graph-only program in Lemma 2.3.
+#print axioms NCG.Time.matrix_certificate
+#print axioms NCG.Time.time_degree
+#print axioms NCG.Time.time_exact
+#print axioms NCG.Time.time_bound
+#print axioms NCG.Time.buyer_certificate
+#print axioms NCG.Time.input_bit_bound
+#print axioms NCG.Time.execute_agrees
+#print axioms NCG.Time.polynomial_buyers
+#print axioms NCG.Time.withLength_agrees
+#print axioms NCG.Time.buyer_agrees
+#print axioms NCG.Time.Term.execute_eq
+#print axioms NCG.Time.Term.execute_spec
+#print axioms NCG.Time.Term.polynomial_eval
+#print axioms NCG.Time.Term.bill_le_pow
+#print axioms NCG.Time.Term.degree_le
+#print axioms NCG.Time.Term.fits
+#print axioms NCG.Time.Term.packed_correct
+#print axioms NCG.Time.Term.executed_product
+#print axioms NCG.Time.Term.executed_add
+#print axioms NCG.Time.Term.executed_lookup
+#print axioms NCG.Time.Term.executed_partial_sum
+#print axioms NCG.Time.Gates.schoolbook_spec
+#print axioms NCG.Time.Gates.ripple_spec
+#print axioms NCG.Time.Gates.scanPacket_spec
+#print axioms NCG.Time.fee_covers
+#print axioms NCG.Time.scanFirst_eq
+#print axioms NCG.Time.scanSum_eq
+#print axioms NCG.Time.scanGet_eq
+#print axioms NCG.Time.pieces_eval
+#print axioms NCG.Time.find_eval
+#print axioms NCG.Time.distance_eval
+#print axioms NCG.Time.overlapSize_eval
+#print axioms NCG.Time.loads_eval
+#print axioms NCG.Time.orientBits_eval
 
 open Lean in
 run_cmd do
@@ -131,11 +167,57 @@ run_cmd do
         `NCG.Transfer.private_eq_exclusive, `NCG.Transfer.ball_eq_endpoints,
         `NCG.Deterministic.assign_spec, `NCG.Deterministic.orient_load,
         `NCG.Budget.findPiece_spec, `NCG.Deterministic.distanceTable_eq,
-        `NCG.uniformMargin_of_payers, `NCG.UniformMargin.strictNE] do
+        `NCG.uniformMargin_of_buyers, `NCG.UniformMargin.strictNE] do
       unless seen.contains c do throwError "{root} missing dependency {c}"
     for c in #[`NCG.Fold.cover, `NCG.Fold.move, `NCG.Fold.card_lower,
         `NCG.Fold.geometry_of_overlap, `NCG.overlap, `NCG.transfer,
-        `NCG.payerProfile, `NCG.balancedPayerProfile, `NCG.finiteConstructionByAveraging,
+        `NCG.buyerProfile, `NCG.balancedBuyerProfile, `NCG.finiteConstructionByAveraging,
         `DegreeDiameter.halvedFlagGraph_ediam_le] do
       if seen.contains c then throwError "{root} uses previous proof via {c}"
+    logInfo m!"Proof path passed for {root} ({count} local dependencies)."
+
+
+/- Check that the proof about the timed output uses the actual table,
+   orientation and all-deviations theorem. Check the packed statement,
+   arithmetic and lookup implementations on their own proof paths. -/
+open Lean in
+run_cmd do
+  let env ← getEnv
+  for (root, required) in #[
+      (`NCG.Time.polynomial_buyers,
+        #[`NCG.Time.execute_agrees, `NCG.Time.buyer_agrees, `NCG.Time.withLength_agrees,
+          `NCG.Time.distance_eval, `NCG.Time.longest_eval, `NCG.Time.find_eval,
+          `NCG.Time.pieces_eval, `NCG.Time.loads_eval, `NCG.Time.overlapSize_eval,
+          `NCG.Time.orientBits_eval, `NCG.Time.decode_collect, `NCG.Deterministic.assign_spec,
+          `NCG.uniformMargin_of_buyers, `NCG.repairTest_of_sum, `NCG.Time.time_bound,
+          `NCG.Time.Term.bill_le_pow, `NCG.Time.buyer_certificate,
+          `NCG.Time.Term.execute_eq, `NCG.Time.scanAny_eq, `NCG.Time.scanAll_eq,
+          `NCG.Time.scanSum_eq, `NCG.Time.scanMax_eq, `NCG.Time.scanFirst_eq,
+          `NCG.Time.scanGet_eq, `NCG.Time.fee_covers]),
+      (`NCG.Time.matrix_certificate,
+        #[`NCG.Time.Term.packed_correct, `NCG.Time.Term.fits, `NCG.Time.unpack_pack,
+          `NCG.Time.time_exact, `NCG.Time.input_bit_bound, `NCG.Time.Term.polynomial_eval,
+          `NCG.Time.Term.degree_le, `NCG.Time.Term.execute_eq]),
+      (`NCG.Time.Term.executed_product,
+        #[`NCG.Time.Gates.schoolbook_spec, `NCG.Time.Gates.ripple_spec,
+          `NCG.Time.Term.fits, `NCG.Time.fee_covers]),
+      (`NCG.Time.Term.executed_lookup,
+        #[`NCG.Time.Gates.scanPacket_spec, `NCG.Time.Gates.wordEq_spec,
+          `NCG.Time.scanGet_eq, `NCG.Time.Term.fits, `NCG.Time.fee_covers])] do
+    let mut seen : NameSet := {}
+    let mut todo : Array Name := #[root]
+    let mut count : Nat := 0
+    while let some c := todo.back? do
+      todo := todo.pop
+      if seen.contains c then continue
+      seen := seen.insert c
+      let some i := env.getModuleIdxFor? c | continue
+      let m := env.header.moduleNames[i.toNat]!
+      unless (`NCG).isPrefixOf m || (`DegreeDiameter).isPrefixOf m do continue
+      count := count + 1
+      let some info := env.find? c | throwError "could not find {c}"
+      for d in info.getUsedConstantsAsSet do
+        unless seen.contains d do todo := todo.push d
+    for c in required do
+      unless seen.contains c do throwError "{root} missing dependency {c}"
     logInfo m!"Proof path passed for {root} ({count} local dependencies)."

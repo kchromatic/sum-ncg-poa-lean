@@ -63,7 +63,7 @@ theorem optimum_exists_of_connected {T : V → Finset V}
     fun S hS cS => hmin S ((mem S).2 ⟨hS, cS⟩)⟩
 
 /-- Supremum of the ratios of the social costs of a Nash equilibrium and
-an optimum on the *same* finite player type of size n. The definition
+an optimum on the *same* finite agent type of size n. The definition
 is used only for n ≥ 2 and positive prices. -/
 def PoA (n : ℕ) (α : ℝ) : ℝ≥0∞ :=
   sSup {x | ∃ (W : Type) (_ : Fintype W) (S T : W → Finset W),

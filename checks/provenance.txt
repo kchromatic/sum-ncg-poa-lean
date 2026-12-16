@@ -1,19 +1,31 @@
-Source checks for formalization 3.0
+Source checks for formalization 5.0
 16 December 2026
 
-The live LaTeX source was read twice and the two copies agreed.
-The main source file was SUM_PoA_unbounded.tex with budgets enabled.
-The digest identifies the manuscript snapshot, including its comments.
-A typesetting or prose edit will change this digest.
+Manuscript file SUM_PoA_unbounded.tex, with positive budgets enabled.
+The digest covers the exact UTF-8 LaTeX source, including comments.
+A prose or typesetting edit changes the digest without necessarily
+changing the mathematical statements. The TeX file is not a build input.
 
 Manuscript SHA-256
-9e43733ee5e6a5494fc25eb9227793da8948748823e3d57416646db3ceed81f8
+fda6ff8d36898be35bd3d80b266b9ced733ba58140d86b7a301501761f95004d
+
+Bibliography SHA-256 (references.bib)
+f90d76be9deebc66e04bcd3e9235bbbdaa002e29f8efc59db7ab8f0ed37ead0b
+
+Source comparison with the previous release
+The baseline was SUM_NCG_Lean_v4.zip with SHA-256
+87037b960381521ee1491485ab0f12fa0c7981d2001b2056545239b88c3e6549.
+The terminology in the manuscript and Lean sources now uses agents and
+buyers. We compared each Lean source with its v4 counterpart, including
+the audit, examples and Lake configuration. After applying the systematic
+renaming to the v4 sources and ignoring comments, all files agree.
+The upstream Lean files, Lean toolchain and Lake manifest are unchanged.
 
 The build used Lean 4.32.2 for Linux and the checked-in lake-manifest.json.
 The local package override pointed at extracted source archives. Each
 archive revision was read from its pax comment and matched against the
 manifest. Mathlib's ordinary binary cache supplied dependency objects.
-The entire project build directory was set aside before the build.
+The v5 sources were built in a new directory.
 No compiled project objects were reused in the clean build.
 
 Pinned package revisions
@@ -44,9 +56,18 @@ Identical   DegreeDiameter/LICENSE
 
 Verification
 
-The clean build is recorded in base-build.txt. Only the upstream
-CompletionCount.lean produced warnings. The verification log records
-the axiom audit, the eight proof dependency checks, the executable test
-on all four-vertex graphs, kernel replay of every local module, and a
-separate replay of the full import closure in an empty environment.
-The statement tests are recorded in three test logs.
+The clean build is recorded in base-build.txt. Only the unmodified
+CompletionCount.lean produced warnings. The verification log combines
+the output of bash verify.sh and a separate, single-threaded invocation
+of lake env leanchecker --fresh --verbose NCG on the same clean build.
+Both used the package override above. The packaged Lean sources were compared
+byte for byte with the sources in the clean build directory.
+
+The audit checks all declarations in the two local module trees and
+twelve dependency paths, including the four running-time checks.
+The original algorithm test exercises all 64 simple labelled graphs
+of order 4. RuntimeExample.lean exercises the timed program on all 8
+simple graphs of order 3 and checks purchase equality on all 4 connected
+ones. It also checks boundary sizes and the multiplier. An extra run of
+checks/Star.lean is recorded in star-test.txt. These tests are separate
+from the proofs. The four interface test logs record 29 altered targets.

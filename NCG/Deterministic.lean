@@ -1,10 +1,10 @@
 import NCG.Potential
 import NCG.BudgetCycles
-import NCG.Payers
+import NCG.Buyers
 import Mathlib.Data.Finset.Lattice.Fold
 
 /-!
-# Deterministic choice of balanced payers
+# Deterministic choice of balanced buyers
 
 Instantiate the exact integer algorithm from `NCG.Potential` with the
 private-set intersections. The decomposition interface allows the cycles
@@ -13,7 +13,7 @@ to be cut open into paths after deleting auxiliary edges. The existing
 
 `profile_spec` verifies the result for every input decomposition.
 `bounded_decomposition` supplies a decomposition with at most n² rows.
-`balancedPayerProfile` packages the resulting existence statement for use
+`balancedBuyerProfile` packages the resulting existence statement for use
 by the game-theoretic theorems.
 
 Only the orientation algorithm on a supplied integer table is executable
@@ -114,7 +114,7 @@ theorem table_numerator_bound (G : V → V → Prop) (L : ℕ) (E : Fin m → V 
     (fun i => table_le G L E hc hL hcard i c) f).trans
     (Nat.pow_le_pow_left (Nat.mul_le_mul_left 11 (maxOverlap_card_le G L)) m)
 
-/-- The payer profile obtained from the given decomposition by processing
+/-- The buyer profile obtained from the given decomposition by processing
 its table in order, using the exact orientation algorithm. -/
 def profile (G : V → V → Prop) (L : ℕ) (E : Fin m → V → Bool → Finset V) (u : V) :
     Finset V :=
@@ -172,9 +172,9 @@ theorem bounded_decomposition (G : V → V → Prop)
     _ ≤ ∑ _u : V, Fintype.card V := sum_le_sum fun u _ => card_le_univ (nbr G u)
     _ = _ := by simp
 
-/-- Choice of payers (Lemma 2.3). The same profile simultaneously
+/-- Choice of buyers (Lemma 2.3). The same profile simultaneously
 balances purchases and enforces the repair bound at every nonedge. -/
-theorem balancedPayerProfile (G : V → V → Prop) (L : ℕ) (ρ P : ℝ)
+theorem balancedBuyerProfile (G : V → V → Prop) (L : ℕ) (ρ P : ℝ)
     (hc : conn G) (hirr : ∀ x, ¬ G x x) (hsym : ∀ x y, G x y → G y x)
     (hp : 0 < ρ) (hr : 200*ρ*Real.log (Fintype.card V) ≤ 1) (hn : 2 ≤ Fintype.card V)
     (hL : 0 < L) (hP : 0 < P)
