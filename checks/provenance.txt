@@ -7,7 +7,7 @@ A prose or typesetting edit changes the digest without necessarily
 changing the mathematical statements. The TeX file is not a build input.
 
 Manuscript SHA-256
-fda6ff8d36898be35bd3d80b266b9ced733ba58140d86b7a301501761f95004d
+493d7b451b2cc73bf910567514eeadbf4dc146324255e747715a35c070879fc8
 
 Bibliography SHA-256 (references.bib)
 f90d76be9deebc66e04bcd3e9235bbbdaa002e29f8efc59db7ab8f0ed37ead0b
