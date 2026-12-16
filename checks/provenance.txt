@@ -1,18 +1,26 @@
 Source checks for formalization 5.0
 16 December 2026
 
+Authors’ preprint SHA-256 (paper/SUM_NCG_PoA_2026-12-16.pdf)
+c598898a6a5b6b13b3e54193002d7f519e4df5b3a1c6907a4fb589a251eb7523
+
 Manuscript file SUM_PoA_unbounded.tex, with positive budgets enabled.
 The digest covers the exact UTF-8 LaTeX source, including comments.
 A prose or typesetting edit changes the digest without necessarily
 changing the mathematical statements. The TeX file is not a build input.
 
 Manuscript SHA-256
-493d7b451b2cc73bf910567514eeadbf4dc146324255e747715a35c070879fc8
+0f9204cf6f8a43635033c80a2309bf03537a271b52b90a3e666c7f6ba74eebac
 
 Bibliography SHA-256 (references.bib)
 f90d76be9deebc66e04bcd3e9235bbbdaa002e29f8efc59db7ab8f0ed37ead0b
 
-Source comparison with the previous release
+The PDF is the authors’ preprint of 16 December 2026. The LaTeX source
+and bibliography above are the inputs used for this PDF. The editorial
+changes since the previous source snapshot leave the mathematical
+statements, their numbering and the Lean files unchanged.
+
+Source comparison with the previous formalization
 The baseline was SUM_NCG_Lean_v4.zip with SHA-256
 87037b960381521ee1491485ab0f12fa0c7981d2001b2056545239b88c3e6549.
 The terminology in the manuscript and Lean sources now uses agents and

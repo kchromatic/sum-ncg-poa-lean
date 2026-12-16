@@ -3,6 +3,8 @@
 **Paper authors**  
 Morteza Alimi, Davide Bilò, Hans Gawendowicz and Pascal Lenzner
 
+**[Read the paper (PDF)](paper/SUM_NCG_PoA_2026-12-16.pdf)** · Authors’ preprint · 16 December 2026
+
 **Lean 4.32.2 · Formalization 5.0**
 
 For infinitely many $n$, there is a strict Nash equilibrium of the sum network
@@ -228,5 +230,5 @@ and [file-by-file attribution](THIRD_PARTY.md) are included. The root
 `DegreeDiameter.lean` groups the copied modules. The Lean sources for the
 network creation game were generated with AI assistance.
 
-Run `sha256sum -c SHA256SUMS` to check the source, build configuration,
-documentation and verification logs. The manifest excludes itself and Git settings.
+Run `sha256sum -c SHA256SUMS` to check the paper, Lean sources, build
+configuration, documentation and verification logs. The manifest excludes itself and Git settings.
